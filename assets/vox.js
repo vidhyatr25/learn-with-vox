@@ -1,7 +1,8 @@
 /* ============================================================
-   Learn with Vox — shared episode behaviour
-   Call Vox.initEpisode() at the bottom of any episode page.
-   Provides: progress bar, scroll-reveal, and a Scroll/Play toggle.
+   Learn with Vox — shared lesson behaviour
+   Call Vox.initEpisode() at the bottom of any lesson page.
+   Provides: top progress bar, scroll-reveal, and the left
+   step-rail that tracks which lesson phase you're in.
    ============================================================ */
 window.Vox = (function () {
   function progressBar() {
@@ -16,107 +17,45 @@ window.Vox = (function () {
   function reveals() {
     const io = new IntersectionObserver((es) => {
       es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
-    }, { threshold: 0.18 });
+    }, { threshold: 0.15 });
     document.querySelectorAll('.reveal').forEach(el => io.observe(el));
   }
 
-  /* ===== YouTube-style player: chapters, scrubber, captions, play/pause ===== */
-  function player() {
-    const bar = document.getElementById('vox-player');
-    if (!bar) return;
-    const scenes = [...document.querySelectorAll('header, section.step, footer')];
-    // per-scene caption + duration (seconds). data-cap / data-secs on the element override defaults.
-    const chapters = scenes.map((el, i) => ({
-      el,
-      title: el.dataset.chapter || (el.querySelector('h2')?.textContent) || (i === 0 ? 'Intro' : 'Outro'),
-      cap: el.dataset.cap || '',
-      secs: parseFloat(el.dataset.secs) || (i === 0 ? 5 : 7),
-    }));
-    const total = chapters.reduce((s, c) => s + c.secs, 0);
+  /* Left rail: one dot per section with id="sN". Clicking scrolls to it;
+     scrolling highlights the active one. Labels come from the section's
+     .phase text (or "Intro" for the hero). */
+  function rail() {
+    const rail = document.getElementById('rail');
+    if (!rail) return;
+    const sections = [...document.querySelectorAll('[id^="s"]')].filter(el => /^s\d+$/.test(el.id));
+    if (!sections.length) return;
 
-    let playing = false, cur = 0, elapsedInScene = 0, raf = null, last = 0;
-
-    const btnPlay = bar.querySelector('.pl-play');
-    const btnPrev = bar.querySelector('.pl-prev');
-    const btnNext = bar.querySelector('.pl-next');
-    const fill = bar.querySelector('.pl-fill');
-    const capEl = document.getElementById('vox-caption');
-    const capText = capEl.querySelector('.cap-text');
-    const capChap = capEl.querySelector('.cap-chapter');
-    const timeEl = bar.querySelector('.pl-time');
-    const track = bar.querySelector('.pl-track');
-
-    // build chapter ticks
-    let acc = 0;
-    chapters.forEach((c, i) => {
-      if (i === 0) return;
-      acc += chapters[i - 1].secs;
-      const tick = document.createElement('span');
-      tick.className = 'pl-tick';
-      tick.style.left = (acc / total * 100) + '%';
-      track.appendChild(tick);
+    sections.forEach((sec, i) => {
+      const a = document.createElement('a');
+      a.href = '#' + sec.id;
+      const phase = sec.querySelector('.phase');
+      let label = i === 0 ? 'Start'
+        : phase ? phase.textContent.replace(/·.*/, '').replace(/STEP\s*\d+/i, '').trim() || phase.textContent.trim()
+        : 'Section ' + i;
+      // prefer the readable part after the middot if present
+      if (phase && phase.textContent.includes('·')) label = phase.textContent.split('·').pop().trim();
+      a.innerHTML = '<span class="tip">' + label + '</span>';
+      a.addEventListener('click', (e) => { e.preventDefault(); sec.scrollIntoView({ behavior: 'smooth' }); });
+      rail.appendChild(a);
     });
 
-    function fmt(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
-    function elapsedTotal() { return chapters.slice(0, cur).reduce((s, c) => s + c.secs, 0) + elapsedInScene; }
-
-    function showScene(i, scroll = true) {
-      cur = Math.max(0, Math.min(i, chapters.length - 1));
-      elapsedInScene = 0;
-      const c = chapters[cur];
-      if (scroll) c.el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      capChap.textContent = c.title;
-      capText.textContent = c.cap;
-      capEl.classList.toggle('empty', !c.cap);
-    }
-    function render() {
-      fill.style.width = (elapsedTotal() / total * 100) + '%';
-      timeEl.textContent = fmt(elapsedTotal()) + ' / ' + fmt(total);
-    }
-    function loop(t) {
-      if (!playing) return;
-      if (!last) last = t;
-      const dt = (t - last) / 1000; last = t;
-      elapsedInScene += dt;
-      if (elapsedInScene >= chapters[cur].secs) {
-        if (cur >= chapters.length - 1) { pause(); render(); return; }
-        showScene(cur + 1);
-      }
-      render();
-      raf = requestAnimationFrame(loop);
-    }
-    function play() {
-      playing = true; last = 0; bar.classList.add('playing'); capEl.classList.add('show');
-      btnPlay.textContent = '⏸';
-      if (elapsedTotal() >= total - 0.1) showScene(0);
-      raf = requestAnimationFrame(loop);
-    }
-    function pause() { playing = false; cancelAnimationFrame(raf); bar.classList.remove('playing'); btnPlay.textContent = '▶'; }
-
-    btnPlay.onclick = () => playing ? pause() : play();
-    btnPrev.onclick = () => showScene(cur - 1);
-    btnNext.onclick = () => showScene(cur + 1);
-    // scrub
-    track.onclick = (e) => {
-      const r = track.getBoundingClientRect();
-      const pct = (e.clientX - r.left) / r.width;
-      let target = pct * total, a = 0, idx = 0;
-      for (let i = 0; i < chapters.length; i++) { if (a + chapters[i].secs > target) { idx = i; break; } a += chapters[i].secs; }
-      showScene(idx); render();
-    };
-    // keyboard: space play/pause, arrows skip
-    addEventListener('keydown', e => {
-      if (e.code === 'Space') { e.preventDefault(); playing ? pause() : play(); }
-      if (e.code === 'ArrowRight') showScene(cur + 1);
-      if (e.code === 'ArrowLeft') showScene(cur - 1);
-    });
-    // big hero play button
-    const heroPlay = document.getElementById('hero-play');
-    if (heroPlay) heroPlay.onclick = () => { showScene(0); play(); };
-
-    showScene(0, false); render();
+    const dots = [...rail.children];
+    const io = new IntersectionObserver((es) => {
+      es.forEach(e => {
+        if (!e.isIntersecting) return;
+        const idx = sections.indexOf(e.target);
+        dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+      });
+    }, { threshold: 0.5, rootMargin: '-20% 0px -40% 0px' });
+    sections.forEach(s => io.observe(s));
+    if (dots[0]) dots[0].classList.add('active');
   }
 
-  function initEpisode() { progressBar(); reveals(); player(); }
+  function initEpisode() { progressBar(); reveals(); rail(); }
   return { initEpisode };
 })();
