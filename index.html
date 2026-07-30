@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learn with Vox — Interview Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/vox.css">
+<style>
+  .hub-hero{min-height:62vh;display:grid;place-items:center;text-align:center;padding:120px 22px 40px}
+  .hub-hero h1{font-size:clamp(40px,8vw,86px);line-height:1.02;font-weight:600;letter-spacing:-1.5px;
+    background:linear-gradient(180deg,#fff,#a9b6c8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hub-hero h1 em{font-style:normal;color:var(--amber)}
+  .hub-hero p{max-width:600px;margin:20px auto 0;color:var(--mute);font-size:clamp(15px,2.4vw,18px)}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px 100px}
+  .cat{margin-top:56px}
+  .cat-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:24px}
+  .cat-head h2{font-size:22px;font-weight:600;display:flex;align-items:center;gap:10px}
+  .cat-head .count{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mute)}
+  .cat-head .soon{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--violet);border:1px solid var(--line);padding:4px 10px;border-radius:999px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+  .ep{display:block;border:1px solid var(--line);border-radius:16px;padding:20px;background:linear-gradient(180deg,var(--panel),var(--panel-2));box-shadow:var(--glow);transition:transform .25s,border-color .25s;position:relative;overflow:hidden}
+  .ep:hover{transform:translateY(-5px);border-color:var(--cyan)}
+  .ep .epnum{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--amber);letter-spacing:2px}
+  .ep h3{font-size:19px;margin:8px 0 8px;font-weight:600}
+  .ep p{color:var(--mute);font-size:13px;min-height:38px}
+  .ep .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .pill{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 9px}
+  .ep .go{margin-top:16px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--cyan);display:flex;align-items:center;gap:6px}
+  .ep .go::after{content:'→';transition:transform .25s}
+  .ep:hover .go::after{transform:translateX(5px)}
+
+  .ep.placeholder{border-style:dashed;background:transparent;box-shadow:none;display:grid;place-items:center;min-height:150px;color:var(--mute);text-align:center;cursor:default}
+  .ep.placeholder:hover{transform:none;border-color:var(--line)}
+  .ep.placeholder .plus{font-size:26px;color:var(--violet)}
+
+  .cat.locked{opacity:.55}
+  footer{text-align:center;padding:50px 22px 80px;color:var(--mute);border-top:1px solid var(--line)}
+  footer .logo2{width:30px;height:30px;border-radius:8px;background:conic-gradient(from 220deg,var(--amber),var(--rose),var(--violet),var(--cyan),var(--amber));display:inline-grid;place-items:center;vertical-align:middle;margin-right:8px}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="brand"><div class="logo">🦊</div><div><b>Learn with Vox</b><span>Interview Prep</span></div></div>
+  <div class="bar-right"><span class="backlink">github: vidhyatr25</span></div>
+</div>
+
+<header class="hub-hero">
+  <div>
+    <div class="eyebrow"><span class="dot"></span>Animated · Interview-Ready</div>
+    <h1>Interview prep,<br><em>actually explained</em></h1>
+    <p>Animated, whiteboard-style walkthroughs of the questions that come up in real interviews — every real technology named. Press play to watch like a video, or scroll at your own pace. Diagrams export to Excalidraw, PDF, and JPG.</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ===================== SYSTEM DESIGN ===================== -->
+  <section class="cat">
+    <div class="cat-head">
+      <h2>🏗️ System Design</h2>
+      <span class="count" id="sd-count">1 episode</span>
+    </div>
+    <div class="grid">
+
+      <a class="ep" href="systemdesign/01-url-shortener.html">
+        <div class="epnum">EP · 01</div>
+        <h3>URL Shortener</h3>
+        <p>Read-heavy design, base62 ID generation, DynamoDB + Redis + CloudFront, 301 vs 302.</p>
+        <div class="meta"><span class="pill">DynamoDB</span><span class="pill">Redis</span><span class="pill">base62</span><span class="pill">CDN</span></div>
+        <div class="go">open episode</div>
+      </a>
+
+      <!-- To add Episode 02: copy the <a class="ep"> block above,
+           point href to systemdesign/02-xxxx.html, update number/title/pills. -->
+      <div class="ep placeholder">
+        <div>
+          <div class="plus">+</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;margin-top:6px">Episode 02 coming</div>
+          <div style="font-size:12px;margin-top:4px">Rate limiter · Chat · News feed…</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== CODING (structure ready, not yet active) ===================== -->
+  <section class="cat locked">
+    <div class="cat-head">
+      <h2>💻 Coding & DSA</h2>
+      <span class="soon">planned</span>
+    </div>
+    <div class="grid">
+      <div class="ep placeholder">
+        <div>
+          <div class="plus">◷</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;margin-top:6px">Reserved</div>
+          <div style="font-size:12px;margin-top:4px">Two pointers · trees · DP…</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div><span class="logo2">🦊</span><b style="color:var(--text)">Learn with Vox</b></div>
+  <p style="margin-top:10px">Built as a growing interview-prep library · System Design first, Coding next.</p>
+</footer>
+
+</body>
+</html>

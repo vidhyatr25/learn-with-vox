@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ep. 01 · URL Shortener — Learn with Vox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/vox.css">
+<style>
+  /* episode-only bits */
+  .hero{min-height:100vh;display:grid;place-items:center;text-align:center;padding:120px 22px 60px;position:relative}
+  .hero h1{font-size:clamp(38px,8vw,88px);line-height:1.02;font-weight:600;letter-spacing:-1.5px;
+    background:linear-gradient(180deg,#fff,#a9b6c8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero h1 em{font-style:normal;color:var(--amber)}
+  .hero p{max-width:640px;margin:22px auto 0;color:var(--mute);font-size:clamp(15px,2.4vw,19px)}
+  .scroll-cue{margin-top:44px;color:var(--mute);font-size:13px;letter-spacing:1px}
+  .scroll-cue .arrow{display:block;margin:8px auto 0;width:22px;height:22px;border-right:2px solid var(--cyan);border-bottom:2px solid var(--cyan);transform:rotate(45deg);animation:bob 1.6s infinite}
+  @keyframes bob{50%{transform:translateY(8px) rotate(45deg)}}
+  .float{position:absolute;font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--mute);border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 10px;opacity:0;animation:floatin .8s forwards}
+  @keyframes floatin{to{opacity:.55}}
+  .float.f1{top:24%;left:10%;animation-delay:.4s}.float.f2{top:34%;right:9%;animation-delay:.7s}
+  .float.f3{bottom:26%;left:14%;animation-delay:1s}.float.f4{bottom:30%;right:12%;animation-delay:1.3s}
+  .float b{color:var(--cyan)}
+  section.step{max-width:var(--maxw);margin:0 auto;padding:70px 22px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="brand"><div class="logo">🦊</div><div><b>Learn with Vox</b><span>System Design · Ep. 01</span></div></div>
+  <div class="bar-right">
+    <a class="backlink" href="../index.html">← all episodes</a>
+    <div class="progress"><i id="prog"></i></div>
+  </div>
+</div>
+
+<!-- video-style caption + control bar -->
+<div class="pl-caption" id="vox-caption"><div class="cap-chapter"></div><div class="cap-text"></div></div>
+<div class="pl-bar" id="vox-player">
+  <button class="pl-btn pl-prev" title="Previous (←)">⏮</button>
+  <button class="pl-btn pl-play" title="Play/Pause (Space)">▶</button>
+  <button class="pl-btn pl-next" title="Next (→)">⏭</button>
+  <div class="pl-track"><div class="pl-fill"></div></div>
+  <div class="pl-time">0:00 / 0:00</div>
+</div>
+
+<header class="hero" data-chapter="Intro" data-cap="A URL shortener does two jobs — write a short code, and read it back as a redirect. Reads dominate. Let's build it." data-secs="6">
+  <div class="float f1">longurl.com/a/b/c… → <b>vox.ly/dnh4Kx</b></div>
+  <div class="float f2">vox.ly/9Kp2Wq</div>
+  <div class="float f3">vox.ly/Xr7tLm</div>
+  <div class="float f4">62⁷ ≈ 3.5T links</div>
+  <div>
+    <div class="eyebrow"><span class="dot"></span>System Design · Interview Ready</div>
+    <h1>Designing a<br><em>URL Shortener</em></h1>
+    <p>How <code>vox.ly/dnh4Kx</code> turns into a giant link — and every real technology that makes it scale. Whiteboard it the way an interviewer wants to hear it.</p>
+    <button class="hero-play" id="hero-play" title="Play episode">▶</button>
+    <div class="scroll-cue">PLAY · or scroll to explore<span class="arrow"></span></div>
+  </div>
+</header>
+
+<section class="step" data-chapter="The problem" data-cap="Two operations, wildly unequal traffic — often a hundred reads for every write. Design for reads." data-secs="7"><div class="reveal">
+  <div class="num">01 — THE PROBLEM</div>
+  <h2>Two jobs. Wildly unequal traffic.</h2>
+  <p class="lead">A shortener does exactly two things: <b>write</b> a mapping (long URL → short code) and <b>read</b> it back (short code → redirect). Reads crush writes — often 100 to 1. Every decision bends toward making reads cheap.</p>
+  <div class="stats">
+    <div class="stat"><div class="big c">100 : 1</div><div class="lbl">read-to-write ratio</div></div>
+    <div class="stat"><div class="big a">~7</div><div class="lbl">chars per short code</div></div>
+    <div class="stat"><div class="big v">62⁷</div><div class="lbl">≈ 3.5 trillion codes</div></div>
+    <div class="stat"><div class="big">&lt;10ms</div><div class="lbl">target lookup latency</div></div>
+  </div>
+</div></section>
+
+<section class="step" data-chapter="The architecture" data-cap="Client to CloudFront to Lambda to Redis to DynamoDB. Familiar blocks — the CDN and cache carry the read load." data-secs="8"><div class="reveal">
+  <div class="num">02 — THE ARCHITECTURE</div>
+  <h2>Real tech at every layer</h2>
+  <p class="lead">Same building blocks you already deploy. Hover any box.</p>
+  <div class="pipe">
+    <div class="node"><div class="ico">💻</div><div class="t">Client</div><div class="s">React + TS</div></div>
+    <div class="arrowx flow"><span>→</span></div>
+    <div class="node"><div class="ico">🌐</div><div class="t">Edge / CDN</div><div class="s">CloudFront</div></div>
+    <div class="arrowx flow"><span>→</span></div>
+    <div class="node"><div class="ico">⚙️</div><div class="t">App</div><div class="s">Lambda / ECS</div></div>
+    <div class="arrowx flow"><span>→</span></div>
+    <div class="node"><div class="ico">⚡</div><div class="t">Cache</div><div class="s">Redis</div></div>
+    <div class="arrowx flow"><span>→</span></div>
+    <div class="node"><div class="ico">🗄️</div><div class="t">Store</div><div class="s">DynamoDB</div></div>
+  </div>
+  <div class="export-bar">
+    <span class="export-lbl">Export this diagram →</span>
+    <a class="export-btn" href="diagrams/01-url-shortener.excalidraw" download>✎ .excalidraw</a>
+    <a class="export-btn" href="diagrams/01-url-shortener.svg" download>◆ SVG</a>
+    <a class="export-btn" href="diagrams/01-url-shortener.pdf" download>▤ PDF</a>
+    <a class="export-btn" href="diagrams/01-url-shortener.jpg" download>▦ JPG</a>
+  </div>
+  <div class="stats" style="margin-top:22px">
+    <div class="stat"><div class="lbl" style="margin:0"><b style="color:var(--cyan)">CloudFront</b> — caches the redirect at the edge. A short link is identical for everyone, so it caches beautifully.</div></div>
+    <div class="stat"><div class="lbl" style="margin:0"><b style="color:var(--amber)">Lambda / ECS</b> — TS services. Writes create codes; reads can run at the edge via Lambda@Edge.</div></div>
+    <div class="stat"><div class="lbl" style="margin:0"><b style="color:var(--violet)">DynamoDB</b> — <code>shortCode</code> partition key. Single-digit-ms lookups, TTL auto-expires links.</div></div>
+  </div>
+</div></section>
+
+<section class="step" data-chapter="ID generation" data-cap="Encode a counter in base62 for a short code. The trick is generating it uniquely across servers — block allocation solves that." data-secs="9"><div class="reveal">
+  <div class="num">03 — THE HARD PART</div>
+  <h2>Generating a unique short code</h2>
+  <p class="lead">The part interviewers grill you on. Take a number, encode it in <b>base62</b> (<code>a–z A–Z 0–9</code>) → a compact code. The challenge: produce that number <b>uniquely across many servers</b> without a bottleneck.</p>
+  <div class="demo">
+    <div class="row">
+      <div class="chip"><div class="k">counter</div><div class="val a" id="counter">1,000,001</div></div>
+      <div class="eq">→ base62 →</div>
+      <div class="chip"><div class="k">short code</div><div class="val c" id="code">4C93</div></div>
+      <div class="eq">→</div>
+      <div class="chip"><div class="k">short url</div><div class="val v" id="short">vox.ly/4C93</div></div>
+    </div>
+    <button class="btn" id="gen">▶ generate next code</button>
+    <div class="cap">Each app server grabs a <b>block</b> of IDs (say 1,000) from DynamoDB and hands them out locally — so writes almost never touch the DB. This block-allocation trick is how Flickr &amp; Instagram (Snowflake) dodge a single-counter bottleneck.</div>
+  </div>
+  <div class="cards">
+    <div class="card p"><div class="h">✔ Counter + base62</div><p>Guaranteed unique, no collisions, short codes. Needs a distributed counter — Redis <code>INCR</code> or DynamoDB block allocation.</p></div>
+    <div class="card q"><div class="h">△ Hash the URL</div><p>MD5/SHA then take 7 chars. Simple, but you must detect &amp; resolve collisions — extra reads per write.</p></div>
+  </div>
+</div></section>
+
+<section class="step" data-chapter="Read vs write" data-cap="The read path stays at the edge for speed. Writes are rare. And 301 versus 302 is the caching-versus-analytics trade-off." data-secs="8"><div class="reveal">
+  <div class="num">04 — THE TWO PATHS</div>
+  <h2>Read path vs write path</h2>
+  <p class="lead">99% of traffic is the read path — so it stays as close to the edge as possible.</p>
+  <div class="paths">
+    <div class="path">
+      <h3>Read <span class="tag read">GET /dnh4Kx · 99%</span></h3>
+      <ol>
+        <li><b>CloudFront</b> edge cache hit → instant redirect</li>
+        <li>Miss → <b>Lambda@Edge</b> → <b>Redis</b> (cache-aside)</li>
+        <li>Still miss → <b>DynamoDB</b>, then repopulate Redis</li>
+        <li>Return <b>301 / 302</b> to the long URL</li>
+      </ol>
+    </div>
+    <div class="path">
+      <h3>Write <span class="tag write">POST /shorten · 1%</span></h3>
+      <ol>
+        <li><b>Lambda</b> validates the long URL</li>
+        <li>Takes next ID from its pre-allocated <b>block</b></li>
+        <li>base62-encode → <b>short code</b></li>
+        <li>Write item to <b>DynamoDB</b>, return short URL</li>
+      </ol>
+    </div>
+  </div>
+  <div class="cards" style="margin-top:16px">
+    <div class="card p"><div class="h">301 Permanent</div><p>Browser caches the redirect → fewer future hits → faster &amp; cheaper. But you lose per-click counts.</p></div>
+    <div class="card q"><div class="h">302 Temporary</div><p>Every click hits your service → full analytics, at the cost of more traffic. The classic trade-off.</p></div>
+  </div>
+</div></section>
+
+<section class="step" data-chapter="Async analytics" data-cap="Never let click-counting slow a redirect. Fire an event to Kinesis and aggregate it separately." data-secs="7"><div class="reveal">
+  <div class="num">05 — DON'T BLOCK THE REDIRECT</div>
+  <h2>Analytics go async</h2>
+  <p class="lead">Counting clicks should never slow a redirect. Fire an event and move on.</p>
+  <div class="pipe">
+    <div class="node"><div class="ico">👆</div><div class="t">Click event</div><div class="s">on redirect</div></div>
+    <div class="arrowx flow"><span>→</span></div>
+    <div class="node"><div class="ico">🌊</div><div class="t">Stream</div><div class="s">Kinesis / MSK</div></div>
+    <div class="arrowx flow"><span>→</span></div>
+    <div class="node"><div class="ico">🧮</div><div class="t">Aggregate</div><div class="s">Lambda consumer</div></div>
+    <div class="arrowx flow"><span>→</span></div>
+    <div class="node"><div class="ico">📊</div><div class="t">Dashboard</div><div class="s">DynamoDB / S3</div></div>
+  </div>
+  <p class="lead" style="margin-top:22px">The redirect returns immediately; a separate consumer reads the stream and rolls up counts. Kafka/MSK here is exactly where a coordination service like ZooKeeper (or its modern replacement, KRaft) tracks brokers behind the scenes.</p>
+</div></section>
+
+<section class="step" data-chapter="The soundbite" data-cap="One sentence that hits every layer — read-heavy, CDN, Redis, DynamoDB, base62 with block allocation, async analytics." data-secs="9"><div class="reveal">
+  <div class="num">06 — SAY IT IN ONE BREATH</div>
+  <h2>The interview soundbite</h2>
+  <div class="bite">
+    <div class="lab">Deliver this</div>
+    “It's a read-heavy system, so I push redirects to <b>CloudFront</b> and cache in <b>Redis</b>, store mappings in <b>DynamoDB</b> keyed by short code, generate codes via a <b>base62 counter with block allocation</b> to avoid a write bottleneck, and pipe click events asynchronously to <b>Kinesis</b> so analytics never slow the redirect.”
+  </div>
+  <div class="bite" style="border-left-color:var(--cyan);margin-top:14px">
+    <div class="lab" style="color:var(--cyan)">If they push on scale</div>
+    301 vs 302 caching trade-off · DynamoDB TTL for link expiry · block allocation (Snowflake) for distributed IDs · Redis cache-aside for hot links.
+  </div>
+</div></section>
+
+<footer style="text-align:center;padding:60px 22px 80px;color:var(--mute);border-top:1px solid var(--line)">
+  <a class="backlink" href="../index.html">← back to all episodes</a>
+  <p style="margin-top:16px">Episode 01 · URL Shortener · <b style="color:var(--text)">Learn with Vox</b></p>
+</footer>
+
+<script src="../assets/vox.js"></script>
+<script>
+  // base62 id-gen demo
+  const B62='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const enc=n=>{if(n===0)return'0';let s='';while(n>0){s=B62[n%62]+s;n=Math.floor(n/62)}return s};
+  let n=1000001;
+  const cEl=document.getElementById('counter'),kEl=document.getElementById('code'),sEl=document.getElementById('short');
+  const render=()=>{const c=enc(n);cEl.textContent=n.toLocaleString();kEl.textContent=c;sEl.textContent='vox.ly/'+c};
+  render();
+  document.getElementById('gen').addEventListener('click',()=>{
+    n+=Math.floor(Math.random()*7)+1;
+    [cEl,kEl,sEl].forEach(el=>{el.style.transition='none';el.style.opacity='.2'});
+    render();
+    requestAnimationFrame(()=>[cEl,kEl,sEl].forEach(el=>{el.style.transition='opacity .35s';el.style.opacity='1'}));
+  });
+  Vox.initEpisode();
+</script>
+</body>
+</html>

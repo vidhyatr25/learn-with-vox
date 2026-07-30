@@ -1,0 +1,11 @@
+<div class="pipe">
+<div class="node"><div class="ico">💻</div><div class="t">Client</div><div class="s">React + TS</div></div>
+<div class="arrowx flow"><span>→</span></div>
+<div class="node"><div class="ico">🌐</div><div class="t">CDN</div><div class="s">CloudFront</div></div>
+<div class="arrowx flow"><span>→</span></div>
+<div class="node"><div class="ico">⚙️</div><div class="t">App</div><div class="s">Lambda / ECS</div></div>
+<div class="arrowx flow"><span>→</span></div>
+<div class="node"><div class="ico">⚡</div><div class="t">Cache</div><div class="s">Redis</div></div>
+<div class="arrowx flow"><span>→</span></div>
+<div class="node"><div class="ico">🗄️</div><div class="t">Store</div><div class="s">DynamoDB</div></div>
+</div>
