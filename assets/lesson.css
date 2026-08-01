@@ -1,0 +1,83 @@
+/* ============================================================
+   Learn with Vox — LESSON APP layout (sidebar + step screens)
+   Loaded on top of vox.css. Powers step-by-step + jump-anywhere.
+   ============================================================ */
+.app{display:grid;grid-template-columns:270px 1fr;min-height:100vh;padding-top:62px}
+@media(max-width:860px){.app{grid-template-columns:1fr}}
+
+/* ---- sidebar ---- */
+.side{position:sticky;top:62px;align-self:start;height:calc(100vh - 62px);overflow-y:auto;border-right:1px solid var(--line);padding:22px 14px;background:rgba(18,26,38,.4)}
+@media(max-width:860px){.side{position:fixed;left:0;top:62px;bottom:0;width:280px;z-index:45;transform:translateX(-100%);transition:transform .25s;background:var(--ink)}
+  .side.open{transform:none}}
+.side h4{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--mute);margin:6px 10px 14px}
+.side .lesson-meta{margin:0 10px 18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.side .lesson-meta .t{font-weight:600;font-size:15px}
+.side .lesson-meta .s{color:var(--mute);font-size:12px;margin-top:3px}
+.side ol{list-style:none}
+.side li{margin:2px 0}
+.side .snav{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:none;color:var(--mute);cursor:pointer;padding:10px 11px;border-radius:10px;font-size:14px;font-family:inherit;transition:.15s;line-height:1.3}
+.side .snav:hover{background:var(--panel);color:var(--text)}
+.side .snav.active{background:var(--panel);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+.side .snav .ix{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mute);transition:.15s}
+.side .snav.active .ix{border-color:var(--amber);color:var(--amber)}
+.side .snav.done .ix{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+.side .snav.revise .ix{background:var(--rose);border-color:var(--rose);color:#fff}
+.side .snav .lab{flex:1}
+.side .snav .mk{flex:none;font-size:11px;opacity:.7}
+
+/* progress meter in sidebar */
+.side .meter{margin:4px 10px 16px;height:5px;background:var(--line);border-radius:5px;overflow:hidden}
+.side .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lime),var(--cyan));transition:width .3s}
+
+/* ---- stage (step screen) ---- */
+.stage{padding:44px clamp(20px,5vw,64px) 120px;max-width:900px;position:relative}
+.screen{display:none;animation:fade .45s ease}
+.screen.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.screen .phase{margin-bottom:16px}
+.screen h2{font-size:clamp(24px,4.5vw,38px);letter-spacing:-.5px;margin:6px 0 12px;font-weight:600}
+.screen h2 em{font-style:normal;color:var(--amber)}
+.screen .lead{color:var(--mute);font-size:16px;max-width:720px}
+
+/* footer nav bar for step screens */
+.stepnav{position:fixed;left:270px;right:0;bottom:0;z-index:44;display:flex;align-items:center;gap:14px;padding:14px clamp(20px,5vw,64px);background:linear-gradient(0deg,rgba(12,17,25,.97),rgba(12,17,25,.75));backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+@media(max-width:860px){.stepnav{left:0}}
+.stepnav .sp{flex:1}
+.stepnav button{cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:13px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);transition:.2s}
+.stepnav button:hover:not(:disabled){border-color:var(--amber);color:var(--amber)}
+.stepnav button:disabled{opacity:.35;cursor:not-allowed}
+.stepnav .next{background:var(--amber);color:var(--ink);border-color:var(--amber);font-weight:600}
+.stepnav .next:hover{background:#ffc061;color:var(--ink)}
+.stepnav .mark{border-color:rgba(158,230,90,.4);color:var(--lime)}
+.stepnav .mark.revise-btn{border-color:rgba(255,107,138,.4);color:var(--rose)}
+
+/* hamburger for mobile sidebar */
+.burger{display:none;cursor:pointer;background:var(--panel);border:1px solid var(--line);color:var(--text);width:38px;height:38px;border-radius:9px;font-size:16px}
+@media(max-width:860px){.burger{display:grid;place-items:center}}
+
+/* ---- the 3-solutions decision block ---- */
+.options3{display:grid;gap:14px;margin-top:22px}
+@media(min-width:760px){.options3{grid-template-columns:repeat(3,1fr)}}
+.opt{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel);display:flex;flex-direction:column;position:relative;transition:.2s}
+.opt .cap{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mute);letter-spacing:1px}
+.opt h5{font-size:16px;margin:6px 0 10px;font-weight:600}
+.opt .pros,.opt .cons{font-size:13px;margin:0;padding-left:16px}
+.opt .pros li{color:var(--text);margin:4px 0}
+.opt .cons li{color:var(--mute);margin:4px 0}
+.opt .plabel{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin:10px 0 3px}
+.opt .plabel.p{color:var(--lime)} .opt .plabel.c{color:var(--rose)}
+.opt.winner{box-shadow:0 0 0 2px var(--amber);background:linear-gradient(180deg,rgba(255,176,58,.06),var(--panel))}
+.opt .crown{position:absolute;top:-11px;left:16px;background:var(--amber);color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;letter-spacing:1px;padding:3px 9px;border-radius:999px}
+
+/* the verdict + 3-way mapping */
+.verdict{border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:12px;background:var(--panel);padding:18px 20px;margin-top:20px}
+.verdict .vk{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin-bottom:7px}
+.verdict p{font-size:15px}
+.maps{display:grid;gap:12px;margin-top:16px}
+@media(min-width:720px){.maps{grid-template-columns:repeat(3,1fr)}}
+.map{border:1px solid var(--line);border-radius:12px;padding:15px;background:var(--panel-2)}
+.map .mh{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.map.generic .mh{color:var(--cyan)} .map.aws .mh{color:var(--amber)} .map.pop .mh{color:var(--violet)}
+.map p{font-size:14px;color:var(--mute);line-height:1.5}
+.map p b{color:var(--text)}
+.map code{background:var(--ink);padding:1px 6px;border-radius:5px;font-size:12px;color:var(--text)}

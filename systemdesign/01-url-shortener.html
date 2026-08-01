@@ -8,239 +8,73 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/vox.css">
 <style>
-  .hero{min-height:88vh;display:grid;place-items:center;text-align:center;padding:120px 22px 60px;position:relative}
-  .hero h1{font-size:clamp(36px,7vw,80px);line-height:1.03;font-weight:600;letter-spacing:-1.5px;background:linear-gradient(180deg,#fff,#a9b6c8);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .hero h1 em{font-style:normal;color:var(--amber)}
-  .hero p{max-width:640px;margin:22px auto 0;color:var(--mute);font-size:clamp(15px,2.4vw,19px)}
-  .hero .roadmap{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:34px;max-width:720px}
-  .hero .roadmap span{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--panel)}
-  .hero .roadmap span b{color:var(--cyan);font-weight:600}
-  section.step{max-width:var(--maxw);margin:0 auto;padding:66px 22px;border-top:1px solid var(--line)}
-  section.step h2{font-size:clamp(24px,4.5vw,36px);letter-spacing:-.5px;margin:14px 0 10px;font-weight:600}
-  section.step .lead{color:var(--mute);max-width:720px;font-size:16px}
+  .map-wrap{max-width:1180px;margin:0 auto;padding:96px 20px 60px}
+  .map-head{text-align:center;margin-bottom:26px}
+  .map-head .eyebrow{margin-bottom:18px}
+  .map-head h1{font-size:clamp(30px,5.5vw,52px);font-weight:600;letter-spacing:-1px;background:linear-gradient(180deg,#fff,#a9b6c8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .map-head p{color:var(--mute);max-width:640px;margin:14px auto 0;font-size:16px}
+  .map-frame{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--ink);box-shadow:var(--glow);position:relative}
+  .map-frame img{width:100%;display:block}
+  .map-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:22px}
+  .map-tools .lbl{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mute)}
+  .zoomhint{position:absolute;top:12px;right:14px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mute);background:rgba(12,17,25,.7);border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
+  .legend span{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:6px 13px;display:flex;align-items:center;gap:8px}
+  .legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .howto{max-width:760px;margin:40px auto 0;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:12px;background:var(--panel);padding:20px 22px}
+  .howto .k{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin-bottom:8px}
+  .howto p{font-size:15px;color:var(--text)}
+  .howto b{color:var(--text)}
 </style>
 </head>
 <body>
 
 <div class="bar">
   <div class="brand"><div class="logo">🦊</div><div><b>Learn with Vox</b><span>System Design · Ep. 01</span></div></div>
-  <div class="bar-right">
-    <a class="backlink" href="../index.html">← all lessons</a>
-    <div class="progress"><i id="prog"></i></div>
-  </div>
+  <div class="bar-right"><a class="backlink" href="../index.html">← all lessons</a></div>
 </div>
 
-<!-- left progress rail -->
-<nav class="rail" id="rail"></nav>
-
-<header class="hero" id="s0">
-  <div>
-    <div class="eyebrow"><span class="dot"></span>System Design · The Method</div>
-    <h1>Design a<br><em>URL Shortener</em></h1>
-    <p>We'll answer this the way an interviewer wants to hear it — starting from requirements, not from a diagram. Follow the arc and you'll have a repeatable method for <em>any</em> design question.</p>
-    <div class="roadmap">
-      <span><b>1</b> Functional</span>
-      <span><b>2</b> Non-functional</span>
-      <span><b>3</b> Estimation</span>
-      <span><b>4</b> API</span>
-      <span><b>5</b> High-level</span>
-      <span><b>6</b> Deep dives</span>
-    </div>
+<main class="map-wrap">
+  <div class="map-head">
+    <div class="eyebrow"><span class="dot"></span>System Map · see it at a glance</div>
+    <h1>URL Shortener</h1>
+    <p>The whole system on one canvas. Follow the flow: a user hits the control plane, which branches to the read path, write path, storage, and analytics. The hard part — unique ID generation — sits at the bottom.</p>
   </div>
-</header>
 
-<!-- 0 · FRAME -->
-<section class="step" id="s1"><div class="reveal">
-  <div class="phase"><span class="n">STEP 0</span> · Frame the problem</div>
-  <h2>First, slow down. What are we even building?</h2>
-  <p class="lead">The biggest mistake is jumping to "I'll use DynamoDB and a cache." An interviewer is testing your <b>method</b>. Before any technology, you scope the problem: what it must do, how well it must do it, and how big it is.</p>
-  <div class="triad">
-    <div class="tri analogy"><div class="k">🌱 Analogy</div><p>A URL shortener is a coat check. You hand over a long coat (the big URL), get a small numbered ticket (<code>vox.ly/4C93</code>), and later the ticket gets you the exact coat back. The whole system is just: store a coat, return a ticket, redeem the ticket.</p></div>
-    <div class="tri tech"><div class="k">⚙️ Technical</div><p>Two core operations: <b>create</b> (long URL → short code, a write) and <b>resolve</b> (short code → original URL, a read that ends in an HTTP redirect). Everything else — analytics, expiry, custom aliases — is an extension of these two.</p></div>
-    <div class="tri why"><div class="k">🎯 Why it matters</div><p>Stating the two operations out loud shows the interviewer you can find the core of a problem. It also sets up the single most important fact of this design, which we uncover next: the two operations are <b>wildly unequal</b>.</p></div>
+  <div class="map-frame">
+    <span class="zoomhint">tap / open image to zoom</span>
+    <a href="diagrams/01-url-shortener-map.png" target="_blank" title="Open full size">
+      <img src="diagrams/01-url-shortener-map.png" alt="URL Shortener system map — control plane branching to read path, write path, storage, analytics, and ID generation">
+    </a>
   </div>
-</div></section>
 
-<!-- 1 · FUNCTIONAL REQUIREMENTS -->
-<section class="step" id="s2"><div class="reveal">
-  <div class="phase"><span class="n">STEP 1</span> · Functional requirements</div>
-  <h2>What must the system <em>do</em>?</h2>
-  <p class="lead">Functional requirements are the features — the verbs. List them, then explicitly mark what's <b>in scope</b> vs <b>out of scope</b>. Narrowing scope out loud is a senior move; it keeps a 45-minute interview focused.</p>
-  <div class="reqs">
-    <div class="req must"><span class="badge">IN</span><div class="body"><b>Shorten a URL</b> — given a long URL, return a short one.<span>The core write.</span></div></div>
-    <div class="req must"><span class="badge">IN</span><div class="body"><b>Redirect</b> — visiting the short URL sends the user to the original.<span>The core read — 99% of traffic.</span></div></div>
-    <div class="req must"><span class="badge">IN</span><div class="body"><b>Custom alias (optional)</b> — let users pick <code>vox.ly/my-brand</code>.<span>Common follow-up; affects how we generate codes.</span></div></div>
-    <div class="req must"><span class="badge">IN</span><div class="body"><b>Link expiry</b> — links can expire after a TTL.<span>Shapes the database choice later.</span></div></div>
-    <div class="req out"><span class="badge">OUT</span><div class="body"><b>User accounts, editing, dashboards</b><span>Say "I'll set these aside to focus on the core" — scoping, not ignorance.</span></div></div>
+  <div class="legend">
+    <span><i style="background:var(--amber)"></i>Control plane</span>
+    <span><i style="background:var(--teal)"></i>Read path (99%)</span>
+    <span><i style="background:var(--rose)"></i>Write path (1%)</span>
+    <span><i style="background:var(--violet)"></i>Storage</span>
+    <span><i style="background:var(--lime)"></i>Analytics</span>
+    <span><i style="background:var(--cyan)"></i>Clients</span>
   </div>
-  <div class="triad">
-    <div class="tri why"><div class="k">🎯 Interview move</div><p>Don't silently assume scope. Say: <b>"I'll support shorten, redirect, custom aliases and expiry; I'll leave accounts and analytics dashboards out unless you'd like them."</b> Now the interviewer can steer, and you look collaborative.</p></div>
+
+  <div class="map-tools">
+    <span class="lbl">Take it with you →</span>
+    <a class="export-btn" href="diagrams/01-url-shortener-map.svg" download>◆ SVG (sharp)</a>
+    <a class="export-btn" href="diagrams/01-url-shortener-map.pdf" download>▤ PDF</a>
+    <a class="export-btn" href="diagrams/01-url-shortener-map.jpg" download>▦ JPG</a>
+    <a class="export-btn" href="diagrams/01-url-shortener.excalidraw" download>✎ Excalidraw</a>
   </div>
-</div></section>
 
-<!-- 2 · NON-FUNCTIONAL REQUIREMENTS -->
-<section class="step" id="s3"><div class="reveal">
-  <div class="phase"><span class="n">STEP 2</span> · Non-functional requirements</div>
-  <h2>How well must it <em>behave</em>?</h2>
-  <p class="lead">Non-functional requirements are the <b>-ilities</b>: the qualities, not the features. This is where the real design pressure comes from — and where this problem reveals its defining trait.</p>
-  <div class="triad">
-    <div class="tri analogy"><div class="k">🌱 Analogy</div><p>Back to the coat check: barely anyone <em>drops off</em> a coat (writes), but a huge crowd keeps coming to <em>redeem tickets</em> (reads) all night. You'd staff the pickup counter heavily and keep one person at drop-off. Same here.</p></div>
-    <div class="tri tech"><div class="k">⚙️ Technical</div><p>The defining NFR is a <b>read-heavy ratio, ~100:1</b>. Others: <b>low latency</b> (redirects must feel instant, &lt;100ms), <b>high availability</b> (a dead shortener breaks every link everywhere), and <b>high durability</b> (never lose a mapping). Strong consistency is <em>not</em> critical — a new link appearing a second late is fine.</p></div>
-    <div class="tri why"><div class="k">🎯 Why it matters</div><p>Every later decision flows from "read-heavy + low latency + available over consistent." That's why we'll lean on <b>caching</b> and a <b>CDN</b>, pick an <b>AP</b> datastore, and not bother with heavyweight transactions. The NFRs justify the architecture — so the architecture doesn't look like buzzwords.</p></div>
+  <div class="howto">
+    <div class="k">How to read this map</div>
+    <p><b>Left → center → right.</b> Clients call the <b>control plane</b> (CDN + gateway) — that's the one door in. From there the system splits: <b>reads</b> (99% of traffic) are served fast from the edge/cache; <b>writes</b> (1%) allocate a code and save it; <b>storage</b> is a key-value store with TTL; <b>analytics</b> run async so they never slow a redirect. Everything traces back to one fact — it's <b>read-heavy 100:1</b>.</p>
   </div>
-</div></section>
+</main>
 
-<!-- 3 · CAPACITY ESTIMATION -->
-<section class="step" id="s4"><div class="reveal">
-  <div class="phase"><span class="n">STEP 3</span> · Capacity estimation</div>
-  <h2>Put numbers on it (back-of-envelope)</h2>
-  <p class="lead">Rough math, not precision. It sizes the system and — crucially — tells you how long the short code needs to be. Assume <b>100M new links/day</b>.</p>
-  <div class="calc">
-    <div class="line"><span class="lab">Writes/day</span><span class="val">100,000,000</span></div>
-    <div class="line"><span class="lab">Write QPS ≈ 100M ÷ 86,400s</span><span class="val">~1,160 writes/s</span></div>
-    <div class="line"><span class="lab">Read QPS (100:1 ratio)</span><span class="val">~116,000 reads/s</span></div>
-    <div class="line"><span class="lab">Storage/link (URL + code + meta ≈ 500 B)</span><span class="val">500 bytes</span></div>
-    <div class="line"><span class="lab">Storage/year ≈ 100M × 365 × 500B</span><span class="val">~18 TB/year</span></div>
-    <div class="line result"><span class="lab">Codes needed over 5 yrs ≈ 182B → base62 length</span><span class="val">7 chars (62⁷ = 3.5T)</span></div>
-    <div class="note">The last line is the punchline: 62⁷ ≈ 3.5 trillion comfortably covers years of 100M/day. So a <b>7-character base62 code</b> is the right size. Estimation didn't just size servers — it <em>designed the code</em>.</div>
-  </div>
-</div></section>
-
-<!-- 4 · API DESIGN -->
-<section class="step" id="s5"><div class="reveal">
-  <div class="phase"><span class="n">STEP 4</span> · API design</div>
-  <h2>Define the contract</h2>
-  <p class="lead">Two endpoints mirror the two operations. Keep them boringly simple — the interviewer wants to see clean inputs, outputs, and the right status codes.</p>
-  <div class="api">
-    <div class="r"><div class="verb post">POST</div><div class="ep"><div class="path">/api/shorten</div><div class="desc">Body <code>{ longUrl, customAlias?, ttl? }</code> → returns <code>{ shortUrl }</code>. This is the write.</div></div></div>
-    <div class="r"><div class="verb get">GET</div><div class="ep"><div class="path">/{shortCode}</div><div class="desc">The redirect. Looks up the code, returns <b>301/302</b> with <code>Location: longUrl</code>. This is the 99% path.</div></div></div>
-    <div class="r"><div class="verb get">GET</div><div class="ep"><div class="path">/api/stats/{shortCode}</div><div class="desc">Optional — click counts for a code. Reads from the async analytics store.</div></div></div>
-  </div>
-  <div class="triad">
-    <div class="tri why"><div class="k">🎯 The 301 vs 302 question</div><p>They <em>will</em> ask. <b>301 (permanent)</b>: the browser caches the redirect, so future clicks skip your server — faster and cheaper, but you can't count those clicks. <b>302 (temporary)</b>: every click hits you — full analytics, more load. Pick based on whether analytics matter more than cost.</p></div>
-  </div>
-</div></section>
-
-<!-- 5 · HIGH-LEVEL DESIGN -->
-<section class="step" id="s6"><div class="reveal">
-  <div class="phase"><span class="n">STEP 5</span> · High-level design</div>
-  <h2>Now — and only now — the architecture</h2>
-  <p class="lead">Each box exists because a requirement demanded it. This isn't a buzzword pile; it's the NFRs made physical.</p>
-  <div class="pipe">
-    <div class="node"><div class="ico">💻</div><div class="t">Client</div><div class="s">browser / app</div></div>
-    <div class="arrowx flow"><span>→</span></div>
-    <div class="node"><div class="ico">🌐</div><div class="t">CDN / LB</div><div class="s">CloudFront</div></div>
-    <div class="arrowx flow"><span>→</span></div>
-    <div class="node"><div class="ico">⚙️</div><div class="t">App tier</div><div class="s">stateless svc</div></div>
-    <div class="arrowx flow"><span>→</span></div>
-    <div class="node"><div class="ico">⚡</div><div class="t">Cache</div><div class="s">Redis</div></div>
-    <div class="arrowx flow"><span>→</span></div>
-    <div class="node"><div class="ico">🗄️</div><div class="t">Datastore</div><div class="s">key-value</div></div>
-  </div>
-  <div class="export-bar">
-    <span class="export-lbl">Export this diagram →</span>
-    <a class="export-btn" href="diagrams/01-url-shortener.excalidraw" download>✎ .excalidraw</a>
-    <a class="export-btn" href="diagrams/01-url-shortener.svg" download>◆ SVG</a>
-    <a class="export-btn" href="diagrams/01-url-shortener.pdf" download>▤ PDF</a>
-    <a class="export-btn" href="diagrams/01-url-shortener.jpg" download>▦ JPG</a>
-  </div>
-  <div class="triad">
-    <div class="tri tech"><div class="k">⚙️ Reading the diagram</div><p><b>CDN</b> serves cached redirects at the edge (kills latency + read load). <b>App tier</b> is stateless so it scales horizontally. <b>Cache</b> holds hot codes (cache-aside). <b>Datastore</b> is the source of truth, keyed by <code>shortCode</code>.</p></div>
-    <div class="tri why"><div class="k">🎯 Trace it back</div><p>CDN + cache ⇐ "read-heavy, low latency." Stateless app ⇐ "high availability, scale out." Key-value store ⇐ "simple lookups, no joins." Every box has a requirement behind it — say that out loud and the design lands.</p></div>
-  </div>
-</div></section>
-
-<!-- 6 · LOW-LEVEL DEEP DIVES -->
-<section class="step" id="s7"><div class="reveal">
-  <div class="phase"><span class="n">STEP 6</span> · Low-level deep dives</div>
-  <h2>Where interviews are won</h2>
-  <p class="lead">The HLD gets you a pass; the deep dives get you the offer. Expand each — these are the follow-ups you'll actually be pushed on.</p>
-
-  <details class="dive" open><summary>🔑 Unique ID generation <span class="tagx">most asked</span><span class="caret">▶</span></summary>
-    <div class="content">
-      <p><b>Analogy:</b> a deli counter. Instead of every server fighting over one ticket dispenser (a bottleneck), each server grabs a <em>roll of tickets</em> (say 1–1000) up front and hands them out locally.</p>
-      <p style="margin-top:10px"><b>Technical:</b> maintain a global counter; each app server claims a <b>block</b> of IDs from it atomically, then base62-encodes each number into a 7-char code locally. Alternatives: <code>Redis INCR</code> (atomic, simple) or hashing the URL with MD5/SHA and taking 7 chars (but then you must handle <b>collisions</b>).</p>
-      <p style="margin-top:10px"><b>Why:</b> block allocation removes the write bottleneck — servers rarely touch the counter. This is the <b>Flickr / Instagram Snowflake</b> pattern. Try it live 👇</p>
-      <div class="demo" style="margin-top:14px">
-        <div class="row">
-          <div class="chip"><div class="k">counter</div><div class="val a" id="counter">1,000,001</div></div>
-          <div class="eq">→ base62 →</div>
-          <div class="chip"><div class="k">short code</div><div class="val c" id="code">4C93</div></div>
-          <div class="eq">→</div>
-          <div class="chip"><div class="k">short url</div><div class="val v" id="short">vox.ly/4C93</div></div>
-        </div>
-        <button class="btn" id="gen">▶ allocate next id</button>
-      </div>
-    </div>
-  </details>
-
-  <details class="dive"><summary>⚡ Caching strategy <span class="tagx">read path</span><span class="caret">▶</span></summary>
-    <div class="content">
-      <p><b>Analogy:</b> a librarian who keeps the most-requested books on the desk instead of walking to the shelves each time.</p>
-      <p style="margin-top:10px"><b>Technical:</b> <b>cache-aside</b> with Redis. On a read: check Redis → hit, return; miss → read datastore, write it into Redis, return. Popular links stay hot; evict with <b>LRU</b>. Because a mapping never changes once created, cache invalidation is trivial — a huge simplification.</p>
-      <p style="margin-top:10px"><b>Why:</b> with a 100:1 read ratio, the cache absorbs the vast majority of traffic so the datastore stays calm. This is the single biggest lever for the latency NFR.</p>
-    </div>
-  </details>
-
-  <details class="dive"><summary>🗄️ Database choice & schema <span class="tagx">storage</span><span class="caret">▶</span></summary>
-    <div class="content">
-      <p><b>Analogy:</b> a giant coat-check rack where the ticket number takes you straight to one hook — no searching, no cross-referencing.</p>
-      <p style="margin-top:10px"><b>Technical:</b> a <b>key-value / wide-column</b> store (DynamoDB or Cassandra). Schema: <code>shortCode</code> (partition key) → <code>{ longUrl, createdAt, expiresAt, ownerId }</code>. No joins, no relations — just point lookups by key, which is exactly the read shape. Use the store's <b>TTL</b> feature to auto-delete expired links.</p>
-      <p style="margin-top:10px"><b>Why SQL loses here:</b> you never query across rows or need multi-row transactions. You need one thing — blazing key lookups at massive scale — and that's precisely where NoSQL wins. Trace it back to the NFRs: available &gt; consistent → an <b>AP</b> store.</p>
-    </div>
-  </details>
-
-  <details class="dive"><summary>📊 Analytics without slowing redirects <span class="tagx">async</span><span class="caret">▶</span></summary>
-    <div class="content">
-      <p><b>Analogy:</b> the coat-check attendant drops a tally mark in a jar as you leave — they don't stop to update a spreadsheet while you're waiting.</p>
-      <p style="margin-top:10px"><b>Technical:</b> on each redirect, fire a click event onto a <b>stream</b> (Kinesis / Kafka) and return the redirect immediately. A separate consumer aggregates counts into a store the stats API reads. The redirect never waits on analytics.</p>
-      <p style="margin-top:10px"><b>Why:</b> this is the <b>async / decoupling</b> principle — keep the critical path (the redirect) short, push non-essential work off it. It's also, incidentally, where Kafka historically used <b>ZooKeeper</b> (now KRaft) to coordinate brokers.</p>
-    </div>
-  </details>
-
-  <details class="dive"><summary>📈 Scaling & bottlenecks <span class="tagx">scale</span><span class="caret">▶</span></summary>
-    <div class="content">
-      <p><b>Technical:</b> the app tier scales horizontally behind the load balancer (it's stateless). The datastore scales by <b>sharding on <code>shortCode</code></b> — a good hash spreads load evenly. The cache scales as a Redis cluster. The CDN offloads reads globally.</p>
-      <p style="margin-top:10px"><b>Single points of failure?</b> Replicate the datastore (multi-AZ), run Redis with replicas, and keep the app tier multi-instance. No component's death should take the system down — that's the availability NFR honored end to end.</p>
-    </div>
-  </details>
-</div></section>
-
-<!-- WRAP -->
-<section class="step" id="s8"><div class="reveal">
-  <div class="phase"><span class="n">RECAP</span> · The method is the lesson</div>
-  <h2>Say it back in one breath</h2>
-  <div class="bite">
-    <div class="lab">The full arc</div>
-    "I scoped it to <b>shorten + redirect + aliases + expiry</b>, noted it's <b>read-heavy 100:1, latency-sensitive, availability over consistency</b>, estimated <b>~116k read QPS</b> and a <b>7-char base62 code</b>, exposed <b>POST /shorten</b> and <b>GET /{code}</b>, then designed <b>CDN → stateless app → Redis → key-value store</b>, generating IDs by <b>base62 + block allocation</b> and pushing analytics <b>async</b>."
-  </div>
-  <div class="bite" style="border-left-color:var(--cyan);margin-top:14px">
-    <div class="lab" style="color:var(--cyan)">Carry this method to every question</div>
-    Functional → Non-functional → Estimation → API → High-level → Deep dives. The topic changes; the arc never does. That repeatable spine is what interviewers are actually grading.
-  </div>
-</div></section>
-
-<footer style="text-align:center;padding:60px 22px 90px;color:var(--mute);border-top:1px solid var(--line)">
+<footer style="text-align:center;padding:50px 22px 80px;color:var(--mute);border-top:1px solid var(--line);margin-top:50px">
   <a class="backlink" href="../index.html">← back to all lessons</a>
   <p style="margin-top:16px">Lesson 01 · URL Shortener · <b style="color:var(--text)">Learn with Vox</b></p>
 </footer>
 
-<script src="../assets/vox.js"></script>
-<script>
-  // base62 id-gen demo
-  const B62='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  const enc=n=>{if(n===0)return'0';let s='';while(n>0){s=B62[n%62]+s;n=Math.floor(n/62)}return s};
-  let n=1000001;
-  const cEl=document.getElementById('counter'),kEl=document.getElementById('code'),sEl=document.getElementById('short');
-  const render=()=>{const c=enc(n);cEl.textContent=n.toLocaleString();kEl.textContent=c;sEl.textContent='vox.ly/'+c};
-  render();
-  document.getElementById('gen').addEventListener('click',()=>{
-    n+=Math.floor(Math.random()*7)+1;
-    [cEl,kEl,sEl].forEach(el=>{el.style.transition='none';el.style.opacity='.2'});
-    render();
-    requestAnimationFrame(()=>[cEl,kEl,sEl].forEach(el=>{el.style.transition='opacity .35s';el.style.opacity='1'}));
-  });
-  Vox.initEpisode();
-</script>
 </body>
 </html>

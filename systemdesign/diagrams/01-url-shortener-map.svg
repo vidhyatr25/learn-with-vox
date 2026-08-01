@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="860" viewBox="0 0 1280 860" font-family="monospace">
+<rect width="1280" height="860" fill="#0c1119"/>
+<defs><radialGradient id="g1" cx="50%" cy="30%" r="60%"><stop offset="0%" stop-color="#8b7cff" stop-opacity="0.08"/><stop offset="100%" stop-color="#0c1119" stop-opacity="0"/></radialGradient></defs>
+<rect width="1280" height="860" fill="url(#g1)"/>
+<text x="640.0" y="52" fill="#e8eef6" font-size="26" font-weight="700" text-anchor="middle" font-family="Space Grotesk, sans-serif">URL Shortener — System Map</text>
+<text x="640.0" y="76" fill="#8494a8" font-size="13" text-anchor="middle">one short code · billions of redirects · read-heavy 100:1</text>
+<rect x="40" y="140" width="210" height="150" rx="16" fill="rgba(255,255,255,0.015)" stroke="#26313f"/><rect x="56" y="129" width="80.60000000000001" height="22" rx="11" fill="#37d1c4"/><text x="63" y="144" fill="#0c1119" font-size="11" font-family="monospace" font-weight="700" letter-spacing="1">WHO CALLS</text>
+<g>
+<rect x="60" y="165" width="170" height="46" rx="10" fill="#1a2534" stroke="#26313f"/>
+<circle cx="82" cy="188" r="11" fill="none" stroke="#37d1c4" stroke-width="1.5"/>
+<text x="82" y="192" fill="#37d1c4" font-size="12" font-family="monospace" text-anchor="middle">◐</text>
+<text x="102" y="184" fill="#e8eef6" font-size="13" font-family="monospace" font-weight="600">Browser / User</text>
+<text x="102" y="199" fill="#8494a8" font-size="10.5" font-family="monospace">clicks a short link</text>
+</g>
+<g>
+<rect x="60" y="220" width="170" height="46" rx="10" fill="#1a2534" stroke="#26313f"/>
+<circle cx="82" cy="243" r="11" fill="none" stroke="#37d1c4" stroke-width="1.5"/>
+<text x="82" y="247" fill="#37d1c4" font-size="12" font-family="monospace" text-anchor="middle">⌘</text>
+<text x="102" y="239" fill="#e8eef6" font-size="13" font-family="monospace" font-weight="600">API client</text>
+<text x="102" y="254" fill="#8494a8" font-size="10.5" font-family="monospace">POST /shorten</text>
+</g>
+<rect x="470" y="150" width="330" height="150" rx="18" fill="#141d2b" stroke="#ffb03a" stroke-width="2"/>
+<rect x="488" y="137" width="150" height="26" rx="13" fill="#ffb03a"/>
+<text x="504" y="154" fill="#0c1119" font-size="12" font-weight="700" letter-spacing="1">CONTROL PLANE</text>
+<text x="635.0" y="202" fill="#e8eef6" font-size="17" font-weight="700" text-anchor="middle">CDN + API Gateway</text>
+<text x="635.0" y="226" fill="#8494a8" font-size="12" text-anchor="middle">edge cache · routing · rate limit</text>
+<text x="635.0" y="254" fill="#37d1c4" font-size="12" text-anchor="middle" font-family="monospace">301/302 redirect · &lt;100ms</text>
+<text x="635.0" y="276" fill="#8494a8" font-size="11" text-anchor="middle">stateless app tier scales out →</text>
+<path d="M230,188 C350.0,188 350.0,200 470,200" fill="none" stroke="#37d1c4" stroke-width="2" opacity="0.75"/><circle cx="230" cy="188" r="3.5" fill="#37d1c4"/>
+<path d="M230,243 C350.0,243 350.0,240 470,240" fill="none" stroke="#37d1c4" stroke-width="2" opacity="0.75"/><circle cx="230" cy="243" r="3.5" fill="#37d1c4"/><text x="244" y="236" fill="#37d1c4" font-size="10.5" font-family="monospace">authenticate</text>
+<rect x="880" y="120" width="360" height="96" rx="16" fill="rgba(255,255,255,0.015)" stroke="#26313f"/><rect x="896" y="109" width="125.0" height="22" rx="11" fill="#2dd4bf"/><text x="903" y="124" fill="#0c1119" font-size="11" font-family="monospace" font-weight="700" letter-spacing="1">READ PATH · 99%</text>
+<g>
+<rect x="898" y="142" width="324" height="46" rx="10" fill="#1a2534" stroke="#26313f"/>
+<circle cx="920" cy="165" r="11" fill="none" stroke="#2dd4bf" stroke-width="1.5"/>
+<text x="920" y="169" fill="#2dd4bf" font-size="12" font-family="monospace" text-anchor="middle">⚡</text>
+<text x="940" y="161" fill="#e8eef6" font-size="13" font-family="monospace" font-weight="600">Edge cache → Redis → Store</text>
+<text x="940" y="176" fill="#8494a8" font-size="10.5" font-family="monospace">hot codes served from RAM</text>
+</g>
+<g>
+<rect x="898" y="190" width="324" height="46" rx="10" fill="#1a2534" stroke="#26313f"/>
+<circle cx="920" cy="213" r="11" fill="none" stroke="#2dd4bf" stroke-width="1.5"/>
+<text x="920" y="217" fill="#2dd4bf" font-size="12" font-family="monospace" text-anchor="middle">◇</text>
+<text x="940" y="209" fill="#e8eef6" font-size="13" font-family="monospace" font-weight="600">Cache-aside</text>
+<text x="940" y="224" fill="#8494a8" font-size="10.5" font-family="monospace">no invalidation (codes immutable)</text>
+</g>
+<rect x="880" y="250" width="360" height="96" rx="16" fill="rgba(255,255,255,0.015)" stroke="#26313f"/><rect x="896" y="239" width="125.0" height="22" rx="11" fill="#ff6b8a"/><text x="903" y="254" fill="#0c1119" font-size="11" font-family="monospace" font-weight="700" letter-spacing="1">WRITE PATH · 1%</text>
+<g>
+<rect x="898" y="272" width="324" height="46" rx="10" fill="#1a2534" stroke="#26313f"/>
+<circle cx="920" cy="295" r="11" fill="none" stroke="#ff6b8a" stroke-width="1.5"/>
+<text x="920" y="299" fill="#ff6b8a" font-size="12" font-family="monospace" text-anchor="middle">✎</text>
+<text x="940" y="291" fill="#e8eef6" font-size="13" font-family="monospace" font-weight="600">Validate → allocate id → save</text>
+<text x="940" y="306" fill="#8494a8" font-size="10.5" font-family="monospace">POST /shorten</text>
+</g>
+<g>
+<rect x="898" y="320" width="324" height="46" rx="10" fill="#1a2534" stroke="#26313f"/>
+<circle cx="920" cy="343" r="11" fill="none" stroke="#ff6b8a" stroke-width="1.5"/>
+<text x="920" y="347" fill="#ff6b8a" font-size="12" font-family="monospace" text-anchor="middle">#</text>
+<text x="940" y="339" fill="#e8eef6" font-size="13" font-family="monospace" font-weight="600">base62 · block allocation</text>
+<text x="940" y="354" fill="#8494a8" font-size="10.5" font-family="monospace">collision-free, no bottleneck</text>
+</g>
+<rect x="880" y="380" width="360" height="96" rx="16" fill="rgba(255,255,255,0.015)" stroke="#26313f"/><rect x="896" y="369" width="65.80000000000001" height="22" rx="11" fill="#8b7cff"/><text x="903" y="384" fill="#0c1119" font-size="11" font-family="monospace" font-weight="700" letter-spacing="1">STORAGE</text>
+<g>
+<rect x="898" y="402" width="324" height="46" rx="10" fill="#1a2534" stroke="#26313f"/>
+<circle cx="920" cy="425" r="11" fill="none" stroke="#8b7cff" stroke-width="1.5"/>
+<text x="920" y="429" fill="#8b7cff" font-size="12" font-family="monospace" text-anchor="middle">🗄</text>
+<text x="940" y="421" fill="#e8eef6" font-size="13" font-family="monospace" font-weight="600">Key-value store</text>
+<text x="940" y="436" fill="#8494a8" font-size="10.5" font-family="monospace">shortCode → longUrl</text>
+</g>
+<g>
+<rect x="898" y="450" width="324" height="46" rx="10" fill="#1a2534" stroke="#26313f"/>
+<circle cx="920" cy="473" r="11" fill="none" stroke="#8b7cff" stroke-width="1.5"/>
+<text x="920" y="477" fill="#8b7cff" font-size="12" font-family="monospace" text-anchor="middle">⧗</text>
+<text x="940" y="469" fill="#e8eef6" font-size="13" font-family="monospace" font-weight="600">TTL auto-expiry · sharded</text>
+<text x="940" y="484" fill="#8494a8" font-size="10.5" font-family="monospace">AP: available &gt; consistent</text>
+</g>
+<rect x="880" y="510" width="360" height="96" rx="16" fill="rgba(255,255,255,0.015)" stroke="#26313f"/><rect x="896" y="499" width="139.8" height="22" rx="11" fill="#9ee65a"/><text x="903" y="514" fill="#0c1119" font-size="11" font-family="monospace" font-weight="700" letter-spacing="1">ANALYTICS · async</text>
+<g>
+<rect x="898" y="532" width="324" height="46" rx="10" fill="#1a2534" stroke="#26313f"/>
+<circle cx="920" cy="555" r="11" fill="none" stroke="#9ee65a" stroke-width="1.5"/>
+<text x="920" y="559" fill="#9ee65a" font-size="12" font-family="monospace" text-anchor="middle">📊</text>
+<text x="940" y="551" fill="#e8eef6" font-size="13" font-family="monospace" font-weight="600">Click event → stream</text>
+<text x="940" y="566" fill="#8494a8" font-size="10.5" font-family="monospace">never blocks redirect</text>
+</g>
+<g>
+<rect x="898" y="580" width="324" height="46" rx="10" fill="#1a2534" stroke="#26313f"/>
+<circle cx="920" cy="603" r="11" fill="none" stroke="#9ee65a" stroke-width="1.5"/>
+<text x="920" y="607" fill="#9ee65a" font-size="12" font-family="monospace" text-anchor="middle">∑</text>
+<text x="940" y="599" fill="#e8eef6" font-size="13" font-family="monospace" font-weight="600">Aggregate → stats store</text>
+<text x="940" y="614" fill="#8494a8" font-size="10.5" font-family="monospace">GET /stats/{code}</text>
+</g>
+<path d="M800,190 C840.0,190 840.0,168 880,168" fill="none" stroke="#2dd4bf" stroke-width="2" opacity="0.75"/><circle cx="800" cy="190" r="3.5" fill="#2dd4bf"/><text x="814" y="183" fill="#2dd4bf" font-size="10.5" font-family="monospace">read</text>
+<path d="M800,215 C840.0,215 840.0,298 880,298" fill="none" stroke="#ff6b8a" stroke-width="2" opacity="0.75"/><circle cx="800" cy="215" r="3.5" fill="#ff6b8a"/><text x="814" y="208" fill="#ff6b8a" font-size="10.5" font-family="monospace">write</text>
+<path d="M800,250 C840.0,250 840.0,428 880,428" fill="none" stroke="#8b7cff" stroke-width="2" opacity="0.75"/><circle cx="800" cy="250" r="3.5" fill="#8b7cff"/><text x="814" y="243" fill="#8b7cff" font-size="10.5" font-family="monospace">persist</text>
+<path d="M800,275 C840.0,275 840.0,558 880,558" fill="none" stroke="#9ee65a" stroke-width="2" opacity="0.75"/><circle cx="800" cy="275" r="3.5" fill="#9ee65a"/><text x="814" y="268" fill="#9ee65a" font-size="10.5" font-family="monospace">log</text>
+<rect x="40" y="640" width="760" height="150" rx="16" fill="rgba(255,255,255,0.015)" stroke="#26313f"/><rect x="56" y="629" width="280.40000000000003" height="22" rx="11" fill="#ffb03a"/><text x="63" y="644" fill="#0c1119" font-size="11" font-family="monospace" font-weight="700" letter-spacing="1">UNIQUE ID GENERATION — the hard part</text>
+<g>
+<rect x="60" y="664" width="230" height="46" rx="10" fill="#1a2534" stroke="#26313f"/>
+<circle cx="82" cy="687" r="11" fill="none" stroke="#ffb03a" stroke-width="1.5"/>
+<text x="82" y="691" fill="#ffb03a" font-size="12" font-family="monospace" text-anchor="middle">▸</text>
+<text x="102" y="683" fill="#e8eef6" font-size="13" font-family="monospace" font-weight="600">counter → base62</text>
+<text x="102" y="698" fill="#8494a8" font-size="10.5" font-family="monospace">1,000,001 → 4C93</text>
+</g>
+<g>
+<rect x="60" y="718" width="230" height="46" rx="10" fill="#1a2534" stroke="#26313f"/>
+<circle cx="82" cy="741" r="11" fill="none" stroke="#ffb03a" stroke-width="1.5"/>
+<text x="82" y="745" fill="#ffb03a" font-size="12" font-family="monospace" text-anchor="middle">▤</text>
+<text x="102" y="737" fill="#e8eef6" font-size="13" font-family="monospace" font-weight="600">block allocation</text>
+<text x="102" y="752" fill="#8494a8" font-size="10.5" font-family="monospace">each server leases 1000 ids</text>
+</g>
+<text x="310" y="680" fill="#e8eef6" font-size="12.5">Why this wins over hashing or random:</text>
+<text x="310" y="702" fill="#8494a8" font-size="12">• collision-free by construction</text>
+<text x="310" y="722" fill="#8494a8" font-size="12">• servers rarely touch the counter → no write bottleneck</text>
+<text x="310" y="742" fill="#8494a8" font-size="12">• generic: distributed counter · AWS: DynamoDB/Redis INCR · popular: Snowflake</text>
+<text x="310" y="768" fill="#37d1c4" font-size="12">7-char base62 = 62⁷ ≈ 3.5 trillion codes</text>
+<text x="1240" y="842" fill="#8494a8" font-size="11" text-anchor="end">Learn with Vox · read the flow: user → control plane → branches</text>
+</svg>
