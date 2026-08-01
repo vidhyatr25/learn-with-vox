@@ -8,73 +8,261 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/vox.css">
 <style>
-  .map-wrap{max-width:1180px;margin:0 auto;padding:96px 20px 60px}
-  .map-head{text-align:center;margin-bottom:26px}
-  .map-head .eyebrow{margin-bottom:18px}
-  .map-head h1{font-size:clamp(30px,5.5vw,52px);font-weight:600;letter-spacing:-1px;background:linear-gradient(180deg,#fff,#a9b6c8);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .map-head p{color:var(--mute);max-width:640px;margin:14px auto 0;font-size:16px}
-  .map-frame{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--ink);box-shadow:var(--glow);position:relative}
-  .map-frame img{width:100%;display:block}
-  .map-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:22px}
-  .map-tools .lbl{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mute)}
-  .zoomhint{position:absolute;top:12px;right:14px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mute);background:rgba(12,17,25,.7);border:1px solid var(--line);border-radius:8px;padding:5px 10px}
-  .legend{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
-  .legend span{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:6px 13px;display:flex;align-items:center;gap:8px}
-  .legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
-  .howto{max-width:760px;margin:40px auto 0;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:12px;background:var(--panel);padding:20px 22px}
-  .howto .k{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin-bottom:8px}
-  .howto p{font-size:15px;color:var(--text)}
-  .howto b{color:var(--text)}
+  .wrap{max-width:1180px;margin:0 auto;padding:90px 20px 40px}
+  .lead-head{text-align:center;margin-bottom:22px}
+  .lead-head h1{font-size:clamp(30px,5.5vw,52px);font-weight:600;letter-spacing:-1px;background:linear-gradient(180deg,#fff,#a9b6c8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead-head p{color:var(--mute);max-width:660px;margin:14px auto 0;font-size:16px}
+  section.block{max-width:1080px;margin:56px auto 0;padding-top:40px;border-top:1px solid var(--line)}
+  section.block h2{font-size:clamp(23px,4vw,34px);font-weight:600;letter-spacing:-.5px;margin:6px 0 10px}
+  section.block h2 em{font-style:normal;color:var(--amber)}
+  section.block .lead{color:var(--mute);max-width:760px;font-size:16px}
+  .mapbox{border:1px solid var(--line);border-radius:20px;background:var(--ink);box-shadow:var(--glow);overflow:hidden;position:relative;margin-top:8px}
+  .map-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line);background:rgba(18,26,38,.5)}
+  .map-controls .ct{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mute);margin-right:4px}
+  .flowbtn{cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:12.5px;padding:9px 15px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--text);transition:.2s;display:flex;align-items:center;gap:7px}
+  .flowbtn:hover{border-color:var(--amber);color:var(--amber)}
+  .flowbtn.read.active{border-color:var(--cyan);background:rgba(55,209,196,.12);color:var(--cyan)}
+  .flowbtn.write.active{border-color:var(--rose);background:rgba(255,107,138,.12);color:var(--rose)}
+  .map-svg-holder svg{width:100%;height:auto;display:block}
+  .node-g{cursor:pointer}
+  .node-g .nbox{transition:stroke .25s, filter .25s}
+  .node-g:hover .nbox{stroke:var(--amber);filter:drop-shadow(0 0 8px rgba(255,176,58,.4))}
+  .node-g.dim{opacity:.28;transition:opacity .3s}
+  .node-g.lit .nbox{stroke:var(--amber);filter:drop-shadow(0 0 10px rgba(255,176,58,.55))}
+  .edge{transition:opacity .3s}
+  .edge.dim{opacity:.12} .edge.lit{opacity:1}
+  .packet{opacity:0}
+  .explain{border-top:1px solid var(--line);padding:16px 20px;min-height:74px;background:rgba(18,26,38,.35);display:flex;gap:14px;align-items:flex-start}
+  .explain .ei{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:17px;background:var(--panel);border:1px solid var(--line)}
+  .explain .et{font-size:15px;color:var(--text)}
+  .explain .et .role{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:3px}
+  .explain .et .hint{color:var(--mute);font-size:13px;display:block;margin-top:4px}
+  .exportrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+  .reqcols{display:grid;gap:18px;margin-top:22px}
+  @media(min-width:780px){.reqcols{grid-template-columns:1fr 1fr}}
+  .reqcard{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:20px}
+  .reqcard h3{font-size:16px;display:flex;align-items:center;gap:9px;margin-bottom:12px}
+  .reqcard h3 .tagx{font-family:'IBM Plex Mono',monospace;font-size:10px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);font-weight:400}
+  .reqcard.fn h3 .tagx{color:var(--cyan)} .reqcard.nfn h3 .tagx{color:var(--violet)}
+  .reqcard ul{list-style:none}
+  .reqcard li{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+  .reqcard li:last-child{border-bottom:none}
+  .reqcard li .mk{flex:none;color:var(--lime);font-family:'IBM Plex Mono',monospace}
+  .reqcard.nfn li .mk{color:var(--amber)}
+  .reqcard li b{color:var(--text)} .reqcard li span{color:var(--mute)}
+  .reqcard li.out .mk{color:var(--mute)} .reqcard li.out{opacity:.6}
+  .calc{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px;margin-top:20px;font-family:'IBM Plex Mono',monospace}
+  .calc .line{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px;flex-wrap:wrap}
+  .calc .line:last-child{border-bottom:none}
+  .calc .lab{color:var(--mute)} .calc .val{color:var(--text);font-weight:600}
+  .calc .result .val{color:var(--amber);font-size:15px}
+  .calc .note{color:var(--mute);font-size:12px;margin-top:10px;font-family:'Space Grotesk',sans-serif}
+  .options3{display:grid;gap:14px;margin-top:20px}
+  @media(min-width:760px){.options3{grid-template-columns:repeat(3,1fr)}}
+  .opt{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel);position:relative;display:flex;flex-direction:column}
+  .opt .cap{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mute);letter-spacing:1px}
+  .opt h5{font-size:15px;margin:6px 0 10px;font-weight:600}
+  .opt .plabel{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin:8px 0 3px}
+  .opt .plabel.p{color:var(--lime)} .opt .plabel.c{color:var(--rose)}
+  .opt ul{padding-left:15px;font-size:13px}
+  .opt .pros li{color:var(--text);margin:3px 0} .opt .cons li{color:var(--mute);margin:3px 0}
+  .opt.winner{box-shadow:0 0 0 2px var(--amber);background:linear-gradient(180deg,rgba(255,176,58,.06),var(--panel))}
+  .opt .crown{position:absolute;top:-11px;left:16px;background:var(--amber);color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;letter-spacing:1px;padding:3px 9px;border-radius:999px}
+  .verdict{border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:12px;background:var(--panel);padding:18px 20px;margin-top:18px}
+  .verdict .vk{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin-bottom:7px}
+  .verdict p{font-size:15px}
+  .maps{display:grid;gap:12px;margin-top:16px}
+  @media(min-width:720px){.maps{grid-template-columns:repeat(3,1fr)}}
+  .mapc{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel-2)}
+  .mapc .mh{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;display:flex;align-items:center;gap:7px;margin-bottom:7px}
+  .mapc.generic .mh{color:var(--cyan)} .mapc.aws .mh{color:var(--amber)} .mapc.pop .mh{color:var(--violet)}
+  .mapc p{font-size:13.5px;color:var(--mute);line-height:1.5} .mapc p b{color:var(--text)} .mapc code{background:var(--ink);padding:1px 6px;border-radius:5px;font-size:12px;color:var(--text)}
+  .ddnav{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .ddtab{cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:12.5px;padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--mute);transition:.2s}
+  .ddtab:hover{color:var(--text)}
+  .ddtab.active{border-color:var(--amber);color:var(--amber);background:rgba(255,176,58,.1)}
+  .ddpanel{display:none;animation:fade .4s} .ddpanel.show{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .bite{border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:12px;background:var(--panel);padding:20px 22px;margin-top:16px;font-size:16px}
+  .bite .lab{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin-bottom:8px}
+  .bite b{color:var(--text)}
 </style>
 </head>
 <body>
-
 <div class="bar">
   <div class="brand"><div class="logo">🦊</div><div><b>Learn with Vox</b><span>System Design · Ep. 01</span></div></div>
   <div class="bar-right"><a class="backlink" href="../index.html">← all lessons</a></div>
 </div>
-
-<main class="map-wrap">
-  <div class="map-head">
-    <div class="eyebrow"><span class="dot"></span>System Map · see it at a glance</div>
+<main class="wrap">
+  <div class="lead-head">
+    <div class="eyebrow"><span class="dot"></span>Interactive System Map</div>
     <h1>URL Shortener</h1>
-    <p>The whole system on one canvas. Follow the flow: a user hits the control plane, which branches to the read path, write path, storage, and analytics. The hard part — unique ID generation — sits at the bottom.</p>
+    <p>Hover any box to see what it does. Click a flow to watch the data move through the system — then scroll for the requirements and the design decisions behind each part.</p>
   </div>
-
-  <div class="map-frame">
-    <span class="zoomhint">tap / open image to zoom</span>
-    <a href="diagrams/01-url-shortener-map.png" target="_blank" title="Open full size">
-      <img src="diagrams/01-url-shortener-map.png" alt="URL Shortener system map — control plane branching to read path, write path, storage, analytics, and ID generation">
-    </a>
+  <div class="mapbox">
+    <div class="map-controls">
+      <span class="ct">Watch a flow:</span>
+      <button class="flowbtn read" id="btnRead">▶ Visit a short link <span style="opacity:.6">read · 99%</span></button>
+      <button class="flowbtn write" id="btnWrite">▶ Shorten a URL <span style="opacity:.6">write · 1%</span></button>
+      <button class="flowbtn" id="btnReset">↺ reset</button>
+    </div>
+    <div class="map-svg-holder">
+      <svg viewBox="0 0 1160 540" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Mono', monospace">
+        <defs><marker id="arw" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#ffb03a"/></marker></defs>
+        <path class="edge" id="e-c-gw" d="M250,150 C330,150 340,232 410,232" fill="none" stroke="#37d1c4" stroke-width="2.5" marker-end="url(#arw)"/>
+        <path class="edge" id="e-gw-cache" d="M690,214 C780,214 800,150 878,150" fill="none" stroke="#2dd4bf" stroke-width="2.5" marker-end="url(#arw)"/>
+        <path class="edge" id="e-cache-store" d="M990,186 C1012,240 1012,300 1012,328" fill="none" stroke="#8b7cff" stroke-width="2.5" marker-end="url(#arw)"/>
+        <path class="edge" id="e-gw-app" d="M690,252 C740,252 620,314 472,330" fill="none" stroke="#ff6b8a" stroke-width="2.5" marker-end="url(#arw)"/>
+        <path class="edge" id="e-app-id" d="M330,378 C280,392 300,414 348,416" fill="none" stroke="#ff6b8a" stroke-width="2.5" marker-end="url(#arw)"/>
+        <path class="edge" id="e-app-store" d="M472,344 C650,344 860,358 938,360" fill="none" stroke="#ff6b8a" stroke-width="2.5" marker-end="url(#arw)"/>
+        <path class="edge" id="e-gw-an" d="M600,276 C600,410 780,470 878,470" fill="none" stroke="#9ee65a" stroke-width="2.5" marker-end="url(#arw)"/>
+        <circle class="packet" id="packet" r="6" fill="#ffb03a"/>
+        <g class="node-g" data-node="client" data-role="Client" data-icon="💻" data-desc="A browser or app. On a read it requests a short link; on a write it calls POST /shorten." data-hint="Entry point for both flows.">
+          <rect class="nbox" x="70" y="118" width="180" height="64" rx="12" fill="#141d2b" stroke="#37d1c4" stroke-width="2"/>
+          <text x="160" y="146" fill="#e8eef6" font-size="14" font-weight="600" text-anchor="middle">Client</text>
+          <text x="160" y="166" fill="#8494a8" font-size="11" text-anchor="middle">browser / API caller</text></g>
+        <g class="node-g" data-node="gateway" data-role="Control plane" data-icon="🌐" data-desc="CDN + API Gateway. One door in: caches redirects at the edge, routes requests, rate-limits. Returns 301/302 on reads." data-hint="Most reads never get past here.">
+          <rect class="nbox" x="410" y="198" width="280" height="88" rx="14" fill="#141d2b" stroke="#ffb03a" stroke-width="2"/>
+          <text x="550" y="230" fill="#e8eef6" font-size="15" font-weight="700" text-anchor="middle">CDN + API Gateway</text>
+          <text x="550" y="252" fill="#8494a8" font-size="11" text-anchor="middle">edge cache · routing · rate limit</text>
+          <text x="550" y="272" fill="#37d1c4" font-size="11" text-anchor="middle">301/302 redirect · &lt;100ms</text></g>
+        <g class="node-g" data-node="cache" data-role="Cache (read path)" data-icon="⚡" data-desc="Redis, cache-aside. Holds hot code→URL mappings in RAM. A mapping never changes, so no invalidation is needed." data-hint="Absorbs the bulk of 100:1 read traffic.">
+          <rect class="nbox" x="878" y="118" width="222" height="66" rx="12" fill="#141d2b" stroke="#2dd4bf" stroke-width="2"/>
+          <text x="989" y="146" fill="#e8eef6" font-size="14" font-weight="600" text-anchor="middle">Cache · Redis</text>
+          <text x="989" y="166" fill="#8494a8" font-size="11" text-anchor="middle">hot codes, cache-aside</text></g>
+        <g class="node-g" data-node="store" data-role="Datastore" data-icon="🗄️" data-desc="Key-value store: shortCode → longUrl. Point lookups, horizontal scale, TTL auto-expiry. Source of truth." data-hint="AP store — availability over consistency.">
+          <rect class="nbox" x="938" y="328" width="184" height="66" rx="12" fill="#141d2b" stroke="#8b7cff" stroke-width="2"/>
+          <text x="1030" y="356" fill="#e8eef6" font-size="14" font-weight="600" text-anchor="middle">Datastore · KV</text>
+          <text x="1030" y="376" fill="#8494a8" font-size="11" text-anchor="middle">shortCode → longUrl</text></g>
+        <g class="node-g" data-node="app" data-role="App tier (write path)" data-icon="⚙️" data-desc="Stateless service. Validates the URL, gets a fresh code from the ID generator, writes the mapping to the store." data-hint="Stateless so it scales out.">
+          <rect class="nbox" x="302" y="314" width="170" height="64" rx="12" fill="#141d2b" stroke="#ff6b8a" stroke-width="2"/>
+          <text x="387" y="342" fill="#e8eef6" font-size="14" font-weight="600" text-anchor="middle">App tier</text>
+          <text x="387" y="362" fill="#8494a8" font-size="11" text-anchor="middle">validate · save</text></g>
+        <g class="node-g" data-node="id" data-role="ID generator" data-icon="🔑" data-desc="Counter + base62, block-allocated. Each server leases a block of IDs and hands them out locally — collision-free, no bottleneck." data-hint="7-char base62 = 3.5T codes.">
+          <rect class="nbox" x="300" y="414" width="200" height="66" rx="12" fill="#141d2b" stroke="#ffb03a" stroke-width="2"/>
+          <text x="400" y="442" fill="#e8eef6" font-size="14" font-weight="600" text-anchor="middle">ID generator</text>
+          <text x="400" y="462" fill="#8494a8" font-size="11" text-anchor="middle">base62 · block alloc</text></g>
+        <g class="node-g" data-node="analytics" data-role="Analytics (async)" data-icon="📊" data-desc="Click events go onto a stream (Kinesis/Kafka) and are aggregated separately. Never blocks the redirect." data-hint="Decoupled from the critical path.">
+          <rect class="nbox" x="878" y="438" width="222" height="66" rx="12" fill="#141d2b" stroke="#9ee65a" stroke-width="2"/>
+          <text x="989" y="466" fill="#e8eef6" font-size="14" font-weight="600" text-anchor="middle">Analytics</text>
+          <text x="989" y="486" fill="#8494a8" font-size="11" text-anchor="middle">stream → aggregate</text></g>
+      </svg>
+    </div>
+    <div class="explain" id="explain">
+      <div class="ei" id="ei">👆</div>
+      <div class="et" id="et"><span class="role">Interactive map</span>Hover a box to see its job, or press a flow button above to watch a request travel the system.</div>
+    </div>
   </div>
-
-  <div class="legend">
-    <span><i style="background:var(--amber)"></i>Control plane</span>
-    <span><i style="background:var(--teal)"></i>Read path (99%)</span>
-    <span><i style="background:var(--rose)"></i>Write path (1%)</span>
-    <span><i style="background:var(--violet)"></i>Storage</span>
-    <span><i style="background:var(--lime)"></i>Analytics</span>
-    <span><i style="background:var(--cyan)"></i>Clients</span>
-  </div>
-
-  <div class="map-tools">
-    <span class="lbl">Take it with you →</span>
-    <a class="export-btn" href="diagrams/01-url-shortener-map.svg" download>◆ SVG (sharp)</a>
+  <div class="exportrow">
+    <a class="export-btn" href="diagrams/01-url-shortener-map.svg" download>◆ SVG</a>
     <a class="export-btn" href="diagrams/01-url-shortener-map.pdf" download>▤ PDF</a>
     <a class="export-btn" href="diagrams/01-url-shortener-map.jpg" download>▦ JPG</a>
     <a class="export-btn" href="diagrams/01-url-shortener.excalidraw" download>✎ Excalidraw</a>
   </div>
-
-  <div class="howto">
-    <div class="k">How to read this map</div>
-    <p><b>Left → center → right.</b> Clients call the <b>control plane</b> (CDN + gateway) — that's the one door in. From there the system splits: <b>reads</b> (99% of traffic) are served fast from the edge/cache; <b>writes</b> (1%) allocate a code and save it; <b>storage</b> is a key-value store with TTL; <b>analytics</b> run async so they never slow a redirect. Everything traces back to one fact — it's <b>read-heavy 100:1</b>.</p>
-  </div>
+  <section class="block">
+    <div class="phase"><span class="n">STEP 1–2</span> · Requirements</div>
+    <h2>What it must <em>do</em>, and how well</h2>
+    <p class="lead">Before technology, scope the problem. Functional = the features. Non-functional = the qualities that create the real design pressure.</p>
+    <div class="reqcols">
+      <div class="reqcard fn"><h3>Functional <span class="tagx">what it does</span></h3><ul>
+        <li><span class="mk">✓</span><div><b>Shorten a URL</b> — long → short code <span>· core write</span></div></li>
+        <li><span class="mk">✓</span><div><b>Redirect</b> — short → original <span>· core read, 99%</span></div></li>
+        <li><span class="mk">✓</span><div><b>Custom alias</b> — <code>vox.ly/my-brand</code></div></li>
+        <li><span class="mk">✓</span><div><b>Link expiry</b> — TTL</div></li>
+        <li class="out"><span class="mk">×</span><div><b>Accounts, dashboards</b> <span>· scoped out</span></div></li></ul></div>
+      <div class="reqcard nfn"><h3>Non-functional <span class="tagx">the -ilities</span></h3><ul>
+        <li><span class="mk">◆</span><div><b>Read-heavy ~100:1</b> <span>· defining trait</span></div></li>
+        <li><span class="mk">◆</span><div><b>Low latency</b> <span>· &lt;100ms redirects</span></div></li>
+        <li><span class="mk">◆</span><div><b>High availability</b> <span>· a dead shortener breaks every link</span></div></li>
+        <li><span class="mk">◆</span><div><b>Durable</b> <span>· never lose a mapping</span></div></li>
+        <li><span class="mk">◆</span><div><b>Consistency relaxed</b> <span>· 1s lag is fine → AP</span></div></li></ul></div>
+    </div>
+    <div class="calc">
+      <div class="line"><span class="lab">Assume writes/day</span><span class="val">100,000,000</span></div>
+      <div class="line"><span class="lab">Read QPS (100:1)</span><span class="val">~116,000 /s</span></div>
+      <div class="line result"><span class="lab">Code length (base62)</span><span class="val">7 chars = 62⁷ ≈ 3.5T</span></div>
+      <div class="note">Estimation tells you a <b>7-character base62 code</b> is enough. The numbers design the code.</div>
+    </div>
+  </section>
+  <section class="block">
+    <div class="phase"><span class="n">STEP 3</span> · Design decisions</div>
+    <h2>The hard parts — <em>3 ways each</em>, then the best</h2>
+    <p class="lead">For every tough sub-problem: weigh three real approaches, pick one, and map it to the general principle, the AWS service, and what industry actually uses.</p>
+    <div class="ddnav">
+      <button class="ddtab active" data-dd="id">🔑 Unique ID</button>
+      <button class="ddtab" data-dd="store">🗄️ Storage</button>
+      <button class="ddtab" data-dd="read">⚡ Fast reads</button>
+    </div>
+    <div class="ddpanel show" data-panel="id">
+      <div class="options3">
+        <div class="opt"><div class="cap">OPTION A</div><h5>Hash the URL</h5><div class="plabel p">Pros</div><ul class="pros"><li>Stateless</li><li>Same URL → same code</li></ul><div class="plabel c">Cons</div><ul class="cons"><li>Collisions need retry</li><li>Extra DB read/write</li></ul></div>
+        <div class="opt"><div class="cap">OPTION B</div><h5>Random + check</h5><div class="plabel p">Pros</div><ul class="pros"><li>Simple</li><li>Unguessable</li></ul><div class="plabel c">Cons</div><ul class="cons"><li>Check DB each time</li><li>Collisions rise</li></ul></div>
+        <div class="opt winner"><div class="crown">★ BEST</div><div class="cap">OPTION C</div><h5>Counter + base62 blocks</h5><div class="plabel p">Pros</div><ul class="pros"><li>Collision-free</li><li>No per-write DB hit</li></ul><div class="plabel c">Cons</div><ul class="cons"><li>Sequential (shuffle)</li></ul></div>
+      </div>
+      <div class="verdict"><div class="vk">✔ The pick — and why</div><p>A global counter hands each server a <b>block</b> of IDs to give out locally, base62-encoded to 7 chars. Collision-free, and blocks mean servers barely touch the counter. Hashing forces read-per-write; random degrades as it fills.</p>
+        <div class="maps"><div class="mapc generic"><div class="mh">◈ Generic</div><p><b>Distributed counter</b> issuing ID ranges → base62.</p></div><div class="mapc aws"><div class="mh">▲ On AWS</div><p><b>DynamoDB</b> atomic counter or <b>Redis</b> <code>INCRBY</code>; app on <b>Lambda/ECS</b>.</p></div><div class="mapc pop"><div class="mh">◆ Most-used</div><p><b>Redis <code>INCR</code></b> or <b>Snowflake</b>-style IDs (Twitter, Instagram).</p></div></div></div>
+    </div>
+    <div class="ddpanel" data-panel="store">
+      <div class="options3">
+        <div class="opt"><div class="cap">OPTION A</div><h5>Relational (Postgres)</h5><div class="plabel p">Pros</div><ul class="pros"><li>Transactional</li></ul><div class="plabel c">Cons</div><ul class="cons"><li>Hard to scale writes</li><li>Overkill — no joins</li></ul></div>
+        <div class="opt winner"><div class="crown">★ BEST</div><div class="cap">OPTION B</div><h5>Key-value store</h5><div class="plabel p">Pros</div><ul class="pros"><li>O(1) by code</li><li>Scales · TTL</li></ul><div class="plabel c">Cons</div><ul class="cons"><li>No rich queries (fine)</li></ul></div>
+        <div class="opt"><div class="cap">OPTION C</div><h5>In-memory only</h5><div class="plabel p">Pros</div><ul class="pros"><li>Fastest</li></ul><div class="plabel c">Cons</div><ul class="cons"><li>Not durable</li><li>RAM-limited</li></ul></div>
+      </div>
+      <div class="verdict"><div class="vk">✔ The pick — and why</div><p>A <b>key-value store</b>, <code>shortCode → { longUrl, expiresAt }</code>. Pure point-lookup — no joins — so relational buys unused complexity, in-memory isn't durable. KV gives O(1) reads, scale, native TTL. NFR: available &gt; consistent → <b>AP</b>.</p>
+        <div class="maps"><div class="mapc generic"><div class="mh">◈ Generic</div><p><b>Distributed hash table</b>, sharded on <code>shortCode</code>.</p></div><div class="mapc aws"><div class="mh">▲ On AWS</div><p><b>DynamoDB</b> — partition key <code>shortCode</code>, TTL attribute.</p></div><div class="mapc pop"><div class="mh">◆ Most-used</div><p><b>Cassandra</b> / <b>DynamoDB</b>; <b>Postgres</b> until it hurts.</p></div></div></div>
+    </div>
+    <div class="ddpanel" data-panel="read">
+      <div class="options3">
+        <div class="opt"><div class="cap">OPTION A</div><h5>DB direct</h5><div class="plabel p">Pros</div><ul class="pros"><li>Simplest, fresh</li></ul><div class="plabel c">Cons</div><ul class="cons"><li>Costly at 116k/s</li></ul></div>
+        <div class="opt"><div class="cap">OPTION B</div><h5>Cache in front</h5><div class="plabel p">Pros</div><ul class="pros"><li>Hot from RAM</li><li>DB calm</li></ul><div class="plabel c">Cons</div><ul class="cons"><li>First hit slow</li></ul></div>
+        <div class="opt winner"><div class="crown">★ BEST</div><div class="cap">OPTION C</div><h5>CDN + cache + DB</h5><div class="plabel p">Pros</div><ul class="pros"><li>Most reads never reach you</li><li>Global low latency</li></ul><div class="plabel c">Cons</div><ul class="cons"><li>More parts</li></ul></div>
+      </div>
+      <div class="verdict"><div class="vk">✔ The pick — and why</div><p>Layer them: <b>CDN edge</b> caches redirects near users, <b>Redis</b> absorbs the rest, <b>datastore</b> is the fallback. A mapping never changes, so caching is trivial. Biggest lever for read-heavy + latency.</p>
+        <div class="maps"><div class="mapc generic"><div class="mh">◈ Generic</div><p><b>Multi-layer cache</b>: edge → memory → DB.</p></div><div class="mapc aws"><div class="mh">▲ On AWS</div><p><b>CloudFront</b> + <b>ElastiCache Redis</b> + <b>DynamoDB</b>; <b>Lambda@Edge</b>.</p></div><div class="mapc pop"><div class="mh">◆ Most-used</div><p><b>Redis</b>; <b>Cloudflare / Fastly / CloudFront</b> edge.</p></div></div></div>
+    </div>
+  </section>
+  <section class="block">
+    <div class="phase"><span class="n">RECAP</span></div>
+    <h2>Say it back in one breath</h2>
+    <div class="bite"><div class="lab">The full arc</div>"Scoped to <b>shorten + redirect + aliases + expiry</b>; it's <b>read-heavy 100:1, low-latency, available over consistent</b>; ~<b>116k read QPS</b>, <b>7-char base62</b>; <b>POST /shorten</b> + <b>GET /{code}</b>; <b>CDN → stateless app → Redis → KV store</b>; IDs via <b>counter + base62 block allocation</b>; analytics <b>async</b>."</div>
+  </section>
 </main>
-
 <footer style="text-align:center;padding:50px 22px 80px;color:var(--mute);border-top:1px solid var(--line);margin-top:50px">
   <a class="backlink" href="../index.html">← back to all lessons</a>
   <p style="margin-top:16px">Lesson 01 · URL Shortener · <b style="color:var(--text)">Learn with Vox</b></p>
 </footer>
-
+<script>
+(function(){
+  const ei=document.getElementById('ei'), et=document.getElementById('et'), packet=document.getElementById('packet');
+  const nodes=[...document.querySelectorAll('.node-g')];
+  const edges=id=>document.getElementById(id);
+  function info(icon,role,text,hint){ei.textContent=icon;et.innerHTML='<span class="role">'+role+'</span>'+text+(hint?'<span class="hint">'+hint+'</span>':'');}
+  nodes.forEach(g=>{
+    const show=()=>{if(playing)return;info(g.dataset.icon,g.dataset.role,g.dataset.desc,g.dataset.hint);};
+    g.addEventListener('mouseenter',show); g.addEventListener('click',()=>info(g.dataset.icon,g.dataset.role,g.dataset.desc,g.dataset.hint));
+  });
+  let playing=false, timers=[];
+  function clearAll(){timers.forEach(clearTimeout);timers=[];nodes.forEach(n=>n.classList.remove('lit','dim'));document.querySelectorAll('.edge').forEach(e=>e.classList.remove('lit','dim'));packet.style.opacity=0;document.querySelectorAll('.flowbtn').forEach(b=>b.classList.remove('active'));playing=false;}
+  function movePacket(pathId,dur,color){const path=edges(pathId);if(!path)return;const len=path.getTotalLength();packet.setAttribute('fill',color||'#ffb03a');packet.style.opacity=1;let start=null;function step(ts){if(!start)start=ts;const t=Math.min((ts-start)/dur,1);const pt=path.getPointAtLength(t*len);packet.setAttribute('cx',pt.x);packet.setAttribute('cy',pt.y);if(t<1&&playing)requestAnimationFrame(step);}requestAnimationFrame(step);}
+  function runFlow(steps,btn){clearAll();playing=true;btn.classList.add('active');nodes.forEach(n=>n.classList.add('dim'));document.querySelectorAll('.edge').forEach(e=>e.classList.add('dim'));let delay=0;steps.forEach(s=>{timers.push(setTimeout(()=>{if(!playing)return;const g=document.querySelector('.node-g[data-node="'+s.node+'"]');if(g){g.classList.remove('dim');g.classList.add('lit');}if(s.edge){const e=edges(s.edge);if(e){e.classList.remove('dim');e.classList.add('lit');movePacket(s.edge,s.dur,s.color);}}info(s.icon,s.role,s.text);},delay));delay+=s.dur+250;});timers.push(setTimeout(()=>{playing=false;packet.style.opacity=0;},delay));}
+  const READ=[
+    {node:'client',icon:'💻',role:'1 · Client',text:'A user clicks <b>vox.ly/4C93</b> — a GET for a short code.',dur:600,edge:'e-c-gw',color:'#37d1c4'},
+    {node:'gateway',icon:'🌐',role:'2 · Control plane',text:'The CDN edge often has this redirect <b>cached</b> and returns 301/302 instantly. On a miss it goes inward.',dur:700,edge:'e-gw-cache',color:'#2dd4bf'},
+    {node:'cache',icon:'⚡',role:'3 · Cache',text:'<b>Redis</b> holds hot mappings. Hit → return the long URL. Most reads stop here.',dur:700,edge:'e-cache-store',color:'#8b7cff'},
+    {node:'store',icon:'🗄️',role:'4 · Datastore',text:'On a miss, read the <b>KV store</b>, populate Redis, then redirect. Done.',dur:500}
+  ];
+  const WRITE=[
+    {node:'client',icon:'💻',role:'1 · Client',text:'<b>POST /shorten</b> with the long URL.',dur:600,edge:'e-c-gw',color:'#37d1c4'},
+    {node:'gateway',icon:'🌐',role:'2 · Control plane',text:'Gateway routes the write to the stateless <b>app tier</b>.',dur:700,edge:'e-gw-app',color:'#ff6b8a'},
+    {node:'app',icon:'⚙️',role:'3 · App tier',text:'Validates the URL, then asks the <b>ID generator</b> for a fresh code.',dur:700,edge:'e-app-id',color:'#ff6b8a'},
+    {node:'id',icon:'🔑',role:'4 · ID generator',text:'Returns the next <b>base62</b> code from its block — collision-free.',dur:600,edge:'e-app-store',color:'#ff6b8a'},
+    {node:'store',icon:'🗄️',role:'5 · Datastore',text:'Save <b>shortCode → longUrl</b> with a TTL. Return the short URL.',dur:500}
+  ];
+  document.getElementById('btnRead').addEventListener('click',e=>runFlow(READ,e.currentTarget));
+  document.getElementById('btnWrite').addEventListener('click',e=>runFlow(WRITE,e.currentTarget));
+  document.getElementById('btnReset').addEventListener('click',()=>{clearAll();info('👆','Interactive map','Hover a box to see its job, or press a flow button to watch a request travel the system.');});
+  document.querySelectorAll('.ddtab').forEach(tab=>{tab.addEventListener('click',()=>{document.querySelectorAll('.ddtab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.ddpanel').forEach(p=>p.classList.remove('show'));tab.classList.add('active');document.querySelector('.ddpanel[data-panel="'+tab.dataset.dd+'"]').classList.add('show');});});
+})();
+</script>
 </body>
 </html>
